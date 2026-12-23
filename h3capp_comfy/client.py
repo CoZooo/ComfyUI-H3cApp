@@ -8,6 +8,8 @@ instance, and reads the real job/status objects that H3cApp returns.
 from __future__ import annotations
 
 import json
+import mimetypes
+import os
 import socket
 import time
 import urllib.error
@@ -85,6 +87,8 @@ class H3cAppClient:
         path: str,
         *,
         body: Any = None,
+        raw_body: bytes | None = None,
+        content_type: str | None = None,
         query: dict[str, Any] | None = None,
         timeout: float | None = None,
     ) -> Any:
@@ -96,10 +100,16 @@ class H3cAppClient:
         headers = {
             "Accept": "application/json",
             "Authorization": "Bearer " + self._token(),
-            "User-Agent": "ComfyUI-H3cApp/0.1.0",
+            "User-Agent": "ComfyUI-H3cApp",
         }
         data: bytes | None = None
-        if body is not None:
+        if body is not None and raw_body is not None:
+            raise H3cAppError("A request cannot have both a JSON body and a raw body.")
+        if raw_body is not None:
+            data = raw_body
+            if content_type:
+                headers["Content-Type"] = content_type
+        elif body is not None:
             try:
                 data = json.dumps(body, ensure_ascii=False, allow_nan=False).encode("utf-8")
             except (TypeError, ValueError) as exc:
@@ -144,6 +154,12 @@ class H3cAppClient:
                 raise H3cAppError("H3cApp returned an invalid capabilities object.")
             self._capabilities = payload
         return self._capabilities
+
+    def uploads_enabled(self) -> bool:
+        """Return whether this H3cApp instance currently accepts image uploads."""
+
+        uploads = self.capabilities().get("uploads")
+        return isinstance(uploads, dict) and uploads.get("enabled") is True
 
     def compatibility(self) -> dict[str, Any]:
         caps = self.capabilities()
@@ -229,6 +245,73 @@ class H3cAppClient:
                 if isinstance(value, list):
                     return [item for item in value if isinstance(item, dict)]
         raise H3cAppError("H3cApp returned an invalid image-model list.")
+
+    # ------------------------------------------------------------------
+    # Image uploads (H3cApp 0.14.5+)
+    # ------------------------------------------------------------------
+    def upload_image(self, path: str) -> dict[str, Any]:
+        """Upload one still image with the native multipart upload endpoint."""
+
+        file_path = os.path.abspath(os.path.expanduser(str(path or "")))
+        if not os.path.isfile(file_path):
+            raise H3cAppError(f"Cannot upload image: file not found: {file_path}")
+        content_type = mimetypes.guess_type(file_path)[0] or ""
+        if content_type not in ("image/png", "image/jpeg", "image/webp"):
+            raise H3cAppError(
+                "H3cApp uploads accept PNG, JPEG, or WebP still images. "
+                f"Unsupported file: {file_path}"
+            )
+        try:
+            with open(file_path, "rb") as handle:
+                picture = handle.read()
+        except OSError as exc:
+            raise H3cAppError(f"Could not read the image to upload ({file_path}): {exc}") from exc
+        if not picture:
+            raise H3cAppError(f"Cannot upload an empty image file: {file_path}")
+
+        boundary = "----ComfyUIH3cApp" + uuid.uuid4().hex
+        filename = (
+            os.path.basename(file_path)
+            .replace("\\", "_")
+            .replace('"', "_")
+            .replace("\r", "_")
+            .replace("\n", "_")
+        )
+        prefix = (
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="file"; filename="{filename}"\r\n'
+            f"Content-Type: {content_type}\r\n\r\n"
+        ).encode("utf-8")
+        suffix = f"\r\n--{boundary}--\r\n".encode("ascii")
+        # H3cApp's upload body deadline is 120 s; its ordinary request timeout
+        # (30 s) is too short for a maximum-size picture on a slow link.
+        timeout = max(float(self.config.timeout), 125.0)
+        result = self._request(
+            "POST",
+            "/api/uploads",
+            raw_body=prefix + picture + suffix,
+            content_type=f"multipart/form-data; boundary={boundary}",
+            timeout=timeout,
+        )
+        if not isinstance(result, dict) or not isinstance(result.get("ref"), str):
+            raise H3cAppError("H3cApp accepted the image upload but returned no upload reference.")
+        ref = str(result["ref"])
+        if not ref.startswith("upload:"):
+            raise H3cAppError("H3cApp returned an invalid image upload reference.")
+        return result
+
+    def delete_upload(self, upload: str) -> Any:
+        """Delete one temporary upload, accepting either its ref or its id."""
+
+        value = str(upload or "").strip()
+        if value.startswith("upload:"):
+            value = value[len("upload:") :]
+        if not value:
+            raise H3cAppError("An upload id or upload:<id> reference is required.")
+        return self._request(
+            "DELETE",
+            "/api/uploads/" + urllib.parse.quote(value, safe=""),
+        )
 
     # ------------------------------------------------------------------
     # Validation and generation

@@ -33,6 +33,7 @@ from .types import (
     COMPUTE_MODES,
     CONNECTION_TYPE,
     CARRY_FRAMES,
+    IMAGE_TRANSFER_MODES,
     H3cAppConnectionConfig,
     H3cLora,
     H3cLoraStack,
@@ -52,6 +53,7 @@ from .types import (
     as_reference_set,
     choice_to_id,
 )
+from .uploads import upload_session_for
 
 CATEGORY = "H3cApp"
 SEED_MAX = 2**64 - 1
@@ -229,6 +231,17 @@ class H3cAppConnection(io.ComfyNode):
                     advanced=True,
                     tooltip="Seconds to tolerate a temporary connection loss before failing a job.",
                 ),
+                io.Combo.Input(
+                    "image_transfer",
+                    options=IMAGE_TRANSFER_MODES,
+                    default="auto",
+                    tooltip=(
+                        "How still images reach H3cApp. auto: upload for non-loopback "
+                        "connections when supported, keep paths locally; upload: always "
+                        "use /api/uploads (H3cApp 0.14.5+); path: send H3cApp-host paths. "
+                        "Videos, audio and RefMods remain paths."
+                    ),
+                ),
             ],
             outputs=[
                 ConnectionType.Output("connection"),
@@ -245,6 +258,7 @@ class H3cAppConnection(io.ComfyNode):
         timeout: float,
         poll_interval: float,
         connection_grace: float,
+        image_transfer: str = "auto",
     ) -> io.NodeOutput:
         config = H3cAppConnectionConfig(
             base_url=base_url or "",
@@ -253,6 +267,7 @@ class H3cAppConnection(io.ComfyNode):
             timeout=timeout,
             poll_interval=poll_interval,
             connection_grace=connection_grace,
+            image_transfer=image_transfer or "auto",
         )
         public = {
             "base_url": config.base_url,
@@ -260,6 +275,7 @@ class H3cAppConnection(io.ComfyNode):
             "timeout": config.timeout,
             "poll_interval": config.poll_interval,
             "connection_grace": config.connection_grace,
+            "image_transfer": config.image_transfer,
         }
         return io.NodeOutput(config, _json(public))
 
@@ -1040,7 +1056,9 @@ class H3cAppVideoGenerate(io.ComfyNode):
 
         workdir = make_work_dir("h3capp-video-")
         progress = comfy_bridge.progress_bar(1)
+        upload_session = None
         try:
+            upload_session = upload_session_for(client)
             size_profile = str(kwargs.get("size_profile") or "square")
             if size_profile == "custom":
                 width = int(kwargs.get("width", 512))
@@ -1141,6 +1159,11 @@ class H3cAppVideoGenerate(io.ComfyNode):
                 if parsed is not None:
                     payload[field.removesuffix("_json")] = parsed
 
+            if upload_session is not None:
+                # H3cApp 0.14.5+ accepts upload refs only for still-image
+                # inputs: frames, image references, and custom-clip image paths.
+                upload_session.rewrite_video_payload(payload)
+
             # Video output discovery is project-based.  Reuse an open project;
             # create a plugin-named one only when H3cApp has none open.
             client.ensure_project()
@@ -1176,6 +1199,8 @@ class H3cAppVideoGenerate(io.ComfyNode):
                 ui=ui.PreviewText(f"H3cApp video job {job_id}: {len(videos)} output(s)"),
             )
         finally:
+            if upload_session is not None:
+                upload_session.close()
             cleanup_temp_dir(workdir)
 
 
@@ -1264,7 +1289,9 @@ class H3cAppImageGenerate(io.ComfyNode):
             raise H3cAppError("prompt must not be empty.")
         workdir = make_work_dir("h3capp-image-")
         progress = comfy_bridge.progress_bar(1)
+        upload_session = None
         try:
+            upload_session = upload_session_for(client)
             image_size = str(kwargs.get("image_size") or "square-standard")
             if image_size == "custom":
                 width = int(kwargs.get("width", 1024))
@@ -1301,7 +1328,10 @@ class H3cAppImageGenerate(io.ComfyNode):
                 non_images = [item for item in refs.items if item.kind != "image"]
                 if non_images:
                     raise H3cAppError("Image edit references must be image references only.")
-                payload["references"] = [item.path for item in refs.items]
+                if upload_session is not None:
+                    payload["references"] = upload_session.references_to_api(refs)
+                else:
+                    payload["references"] = [item.path for item in refs.items]
             # /api/validate is a video-only endpoint in H3cApp 0.14.4. It must
             # not gate image requests; H3cApp /api/generate is authoritative.
             submit = client.submit_generate(payload, check_interrupt=comfy_bridge.check_interrupt)
@@ -1333,6 +1363,8 @@ class H3cAppImageGenerate(io.ComfyNode):
                 ui=ui.PreviewImage(images),
             )
         finally:
+            if upload_session is not None:
+                upload_session.close()
             cleanup_temp_dir(workdir)
 
 

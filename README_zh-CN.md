@@ -6,9 +6,14 @@ H3cApp 负责模型加载、文本编码、推理和内存管理，本插件负�
 
 ## 环境要求
 
-- H3cApp 0.14.4（API v4），macOS arm64。API 默认关闭。
+- H3cApp 0.14.5（API v4），运行于 macOS 15 或更新版本的 Apple Silicon Mac。图像上传
+  需要 H3cApp 0.14.5 或更新版本；旧版 0.14.4 可使用 path 模式。API 默认关闭。
 - ComfyUI 0.42.0 或更高版本，并使用 V3 节点接口。
 - Python 3.10 或更高版本。插件没有额外依赖需要安装。
+
+节点只是 HTTP 客户端，不依赖本机 GPU 或模型文件，可以随 ComfyUI 运行在 Windows、
+Linux 或 macOS 上，也可以连接另一台机器上的 H3cApp。Windows 上只需把连接地址指向
+受支持 Mac 上运行的 H3cApp；仅限于 macOS 的是 H3cApp 后端本身。
 
 ## 安装
 
@@ -32,7 +37,7 @@ git clone https://github.com/CoZooo/ComfyUI-H3cApp.git
 全部节点位于 `H3cApp` 分类下，显示名称为英文和简体中文。所有节点的 `connection`
 端口均可省略；省略时使用下文所述的默认连接。
 
-- **H3cApp Connection**：连接地址、token、token 文件、超时和断线宽限。
+- **H3cApp Connection**：连接地址、token、token 文件、超时、断线宽限和图像传输方式。
 - **H3cApp Server Info**：检查 API 兼容性，返回版本和状态。
 - **H3cApp Catalog**：读取模型、LoRA、文本编码器、放大器、RefMod 和图像模型列表。
 - **H3cApp Select Video Model**：在 H3cApp 空闲时切换视频模型。
@@ -81,17 +86,33 @@ git clone https://github.com/CoZooo/ComfyUI-H3cApp.git
 | `H3CAPP_TOKEN_FILE` | `~/Library/Application Support/H3cApp/api-token` |
 | `H3CAPP_TOKEN` | 优先级在节点 token 之后、token 文件之前 |
 | `H3CAPP_TEMP_DIR` | ComfyUI 临时目录 |
+| `H3CAPP_IMAGE_TRANSFER` | `auto`（未连接 Connection 节点时生效） |
 
 每次请求都会重新读取 token 文件。H3cApp 重启后生成的新 token 无需重启 ComfyUI
 即可使用。建议使用 token 文件或环境变量，不要把 token 直接写进要分享的工作流。
+
+在非 macOS 客户端上，填写远程 H3cApp 的地址及其 token（或复制来的 token 文件）。
+需要先在 H3cApp 设置中允许其他设备访问。上表的默认 token 文件路径只适用于 H3cApp
+与 ComfyUI 运行在同一台 Mac 上的情况。非回环连接使用 `image_transfer=auto` 时，
+静态图像通过 H3cApp 0.14.5 的 API 上传；音频、视频和 RefMod 仍需要 Mac 能访问的
+路径。H3cApp 的局域网 HTTP 不加密，只应在可信网络中使用，或改用 SSH 隧道。
 
 动态下拉框由 ComfyUI 服务端的 `/h3capp/catalog/...` 路由提供，读取的是 ComfyUI
 进程的环境变量，而不是工作流中某个 Connection 节点。连接非默认 H3cApp 实例时，
 请设置环境变量并重启 ComfyUI；执行任务时仍使用节点实际连接的 Connection。
 
-H3cApp 接收其主机上的文件路径，没有文件上传接口。连接远程 H3cApp 时，输入、输出
-和临时文件需要放在双方都能访问的位置。图像以 PNG、音频以 WAV 发送；文件型视频直接
-传递路径。
+H3cApp 通常接收其主机上的文件路径，因此远程实例仍需要能访问输入的音频、视频、RefMod
+及输出文件。对于静帧图像，H3cApp 0.14.5 提供了上传接口。Connection 节点的
+`image_transfer` 设置三种方式：
+
+- `auto`：本机回环地址发送路径；连接非回环地址且 H3cApp 报告上传可用时上传。
+- `upload`：总是上传支持的静帧图像；接口不可用时明确报错。
+- `path`：从不上传，发送 H3cApp 主机上的路径。
+
+可上传的是图像参考、首帧/尾帧、`reference_paths` 中的图片条目，以及自定义 clips 中对应
+的图片字段。音频、视频和 RefMod 仍按路径发送。H3cApp 会把上传图片规范化为 PNG。插件
+会在本次执行结束、失败或取消后删除本次上传；删除未完成时 H3cApp 也会在 24 小时后
+清理。
 
 ## 行为与限制
 
@@ -99,8 +120,8 @@ H3cApp 接收其主机上的文件路径，没有文件上传接口。连接远�
 - 插件使用 ComfyUI 的 `IMAGE`、`VIDEO`、`AUDIO`、`STRING` 和数值端口。H3cApp API
   没有 mask 输入，因此不提供 `MASK` 端口。
 - H3cApp API v4 没有 Negative Prompt/CFG、通用视频到视频编辑、帧插值、视频格式
-  转换、模型卸载或张量上传接口，插件不提供对应节点。其他处理可以继续使用标准
-  ComfyUI 节点。
+  转换或模型卸载接口。0.14.5 的上传接口只接受静帧图像；视频、音频和 RefMod 仍按
+  路径传递，也没有通用张量传输。其他处理可以继续使用标准 ComfyUI 节点。
 - 进度来自 H3cApp 为当前任务报告的实际进度。中断或超时会尽可能取消对应任务；
   `client_request_id` 用于找回丢失的提交响应，避免重复提交。
 - 视频生成仅在当前没有打开项目时新建 H3cApp 项目。生成结果以标准 `VIDEO` 或

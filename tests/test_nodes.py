@@ -21,7 +21,7 @@ from tests.fake_h3capp import FakeH3cApp  # noqa: E402
 plugin = load_plugin()
 from h3capp_comfy import nodes  # noqa: E402
 from h3capp_comfy.comfy_bridge import video_from_file  # noqa: E402
-from h3capp_comfy.errors import H3cAppError  # noqa: E402
+from h3capp_comfy.errors import H3cAppCancelled, H3cAppError  # noqa: E402
 from h3capp_comfy.types import (  # noqa: E402
     H3cAppConnectionConfig,
     H3cLora,
@@ -92,6 +92,20 @@ class NodeContractTests(unittest.TestCase):
         self.assertEqual(len(VIDEO_SIZE_PROFILES), len(set(VIDEO_SIZE_PROFILES)))
         self.assertIn("square", VIDEO_SIZE_PROFILES)
         self.assertIn("square-medium-x2", VIDEO_SIZE_PROFILES)
+        connection_inputs = {
+            item.id: item for item in nodes.H3cAppConnection.define_schema().inputs
+        }
+        self.assertEqual(connection_inputs["image_transfer"].default, "auto")
+        self.assertEqual(connection_inputs["image_transfer"].options, ["auto", "upload", "path"])
+        old_transfer = os.environ.get("H3CAPP_IMAGE_TRANSFER")
+        os.environ["H3CAPP_IMAGE_TRANSFER"] = "path"
+        try:
+            self.assertEqual(H3cAppConnectionConfig().image_transfer, "path")
+        finally:
+            if old_transfer is None:
+                os.environ.pop("H3CAPP_IMAGE_TRANSFER", None)
+            else:
+                os.environ["H3CAPP_IMAGE_TRANSFER"] = old_transfer
 
     def test_remote_catalog_nodes_override_static_validation(self) -> None:
         # ComfyUI otherwise rejects values returned by a dynamic remote combo
@@ -123,13 +137,15 @@ class NodeContractTests(unittest.TestCase):
         config, config_json = conn
         self.assertIsInstance(config, H3cAppConnectionConfig)
         self.assertEqual(config.base_url, self.fake.url)
+        self.assertEqual(config.image_transfer, "auto")
         self.assertEqual(json.loads(config_json)["base_url"], self.fake.url)
+        self.assertEqual(json.loads(config_json)["image_transfer"], "auto")
         self.assertNotIn("token", json.loads(config_json))
         # A config object can flow directly as the custom connection socket.
         server = nodes.H3cAppServerInfo.execute(connection=self.cfg).result
         self.assertTrue(server[0])
         self.assertEqual(server[1], 4)
-        self.assertEqual(server[2], "0.14.4-test")
+        self.assertEqual(server[2], "0.14.5-test")
         catalog = nodes.H3cAppCatalog.execute(connection=self.cfg).result
         self.assertIn("MiniMax H3 BF16", catalog[0])
         self.assertIn("Pika-H3-Flex.safetensors", catalog[1])
@@ -383,6 +399,76 @@ class NodeContractTests(unittest.TestCase):
         ).result
         self.assertTrue(imported[0].endswith(".mp4"))
         self.assertIn('"continue_from"', imported[1])
+
+    def test_upload_mode_sends_only_upload_refs_and_cleans_up(self) -> None:
+        cfg = H3cAppConnectionConfig(
+            base_url=self.fake.url,
+            token=TOKEN,
+            poll_interval=0.01,
+            connection_grace=0.2,
+            timeout=2.0,
+            image_transfer="upload",
+        )
+        out = nodes.H3cAppVideoGenerate.execute(
+            connection=cfg,
+            prompt="uploaded frames",
+            first_frame=torch.zeros((1, 16, 16, 3), dtype=torch.float32),
+            last_frame=torch.ones((1, 16, 16, 3), dtype=torch.float32),
+            timeout_seconds=0,
+        )
+        job_id = json.loads(out.result[3])["job_id"]
+        body = self.fake.jobs[job_id]["payload"]
+        self.assertTrue(body["first_frame_path"].startswith("upload:"))
+        self.assertTrue(body["last_frame_path"].startswith("upload:"))
+        self.assertEqual(self.fake.uploads, {})
+        self.assertEqual(len(self.fake.deleted_uploads), 2)
+
+        ref_set = nodes.H3cAppImageReference.execute(
+            image=torch.zeros((1, 16, 16, 3), dtype=torch.float32)
+        ).result[0]
+        out = nodes.H3cAppVideoGenerate.execute(
+            connection=cfg,
+            prompt="uploaded reference",
+            references=ref_set,
+            timeout_seconds=0,
+        )
+        job_id = json.loads(out.result[3])["job_id"]
+        body = self.fake.jobs[job_id]["payload"]
+        self.assertEqual(len(body["reference_paths"]), 1)
+        self.assertTrue(body["reference_paths"][0].startswith("upload:"))
+        self.assertEqual(self.fake.uploads, {})
+
+        out = nodes.H3cAppImageGenerate.execute(
+            connection=cfg,
+            prompt="edit uploaded reference",
+            references=ref_set,
+            timeout_seconds=0,
+        )
+        job_id = json.loads(out.result[2])["job_id"]
+        body = self.fake.jobs[job_id]["payload"]
+        self.assertEqual(len(body["references"]), 1)
+        self.assertTrue(body["references"][0].startswith("upload:"))
+        self.assertEqual(self.fake.uploads, {})
+
+    def test_upload_mode_cleans_up_after_cancellation(self) -> None:
+        cfg = H3cAppConnectionConfig(
+            base_url=self.fake.url,
+            token=TOKEN,
+            poll_interval=0.01,
+            connection_grace=0.2,
+            timeout=2.0,
+            image_transfer="upload",
+        )
+        self.fake.hold_jobs = True
+        with self.assertRaises(H3cAppCancelled):
+            nodes.H3cAppVideoGenerate.execute(
+                connection=cfg,
+                prompt="cancel after upload",
+                first_frame=torch.zeros((1, 8, 8, 3), dtype=torch.float32),
+                timeout_seconds=0.03,
+            )
+        self.assertEqual(self.fake.uploads, {})
+        self.assertEqual(len(self.fake.deleted_uploads), 1)
 
 
 if __name__ == "__main__":

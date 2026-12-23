@@ -15,11 +15,18 @@ Custom sockets:
 
 ### `H3cAppConnection` — Connection
 Inputs: `base_url` (empty), `token` (empty), `token_file` (empty), `timeout` (30 s),
-`poll_interval` (0.5 s), `connection_grace` (20 s).
+`poll_interval` (0.5 s), `connection_grace` (20 s), `image_transfer` (`auto`).
 Outputs: `connection`, `config_json`.
 
 `token` overrides the token file. The token file or `H3CAPP_TOKEN` is preferred over
 typing a token in the node because workflow JSON can contain widget values.
+
+`image_transfer` controls still-image inputs only. `auto` keeps loopback paths and
+uploads for non-loopback connections when H3cApp reports uploads enabled; `upload`
+always uploads (and errors if unsupported); `path` never uploads. Uploads cover image
+references, first/last frames and image fields in reference sets or custom clips.
+Audio, video and RefMod paths are unchanged. The plugin removes its uploads after the
+execution; H3cApp expires leftovers after 24 hours.
 
 ### `H3cAppServerInfo` — Server Info
 Outputs: `compatible`, `api_version`, `app_version`, `build`, `message`,

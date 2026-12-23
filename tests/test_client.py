@@ -184,6 +184,100 @@ class ClientContractTests(unittest.TestCase):
         with self.assertRaises(H3cAppConnectionError):
             H3cAppClient(self.config).status()
 
+    def test_image_upload_contract_and_delete(self) -> None:
+        from PIL import Image
+
+        image = Path(self.tmp.name) / "upload.png"
+        Image.new("RGB", (7, 5), (1, 2, 3)).save(image, "PNG")
+        self.assertTrue(self.client.uploads_enabled())
+        record = self.client.upload_image(str(image))
+        self.assertTrue(record["ref"].startswith("upload:"))
+        self.assertEqual(record["width"], 7)
+        self.assertEqual(record["height"], 5)
+        self.assertEqual(record["stored_content_type"], "image/png")
+        self.assertEqual(record["normalization_profile"], "png-rgba8-v1")
+        self.assertIn(record["upload_id"], self.fake.uploads)
+        sent = self.fake.upload_requests[-1]
+        self.assertIn("multipart/form-data; boundary=", sent["content_type"])
+        self.assertEqual(sent["part_content_type"], "image/png")
+        self.assertEqual(sent["bytes"], image.stat().st_size)
+
+        self.client.delete_upload(record["ref"])
+        self.assertNotIn(record["upload_id"], self.fake.uploads)
+        self.assertEqual(self.fake.deleted_uploads, [record["upload_id"]])
+        with self.assertRaises(H3cAppError) as ctx:
+            self.client.delete_upload(record["ref"])
+        self.assertEqual(ctx.exception.status, 404)
+
+    def test_upload_capability_detection(self) -> None:
+        self.assertTrue(self.client.uploads_enabled())
+        self.fake.uploads_available = False
+        self.assertFalse(self.client.capabilities(refresh=True)["uploads"]["enabled"])
+        self.fake.uploads_supported = False
+        self.assertNotIn("uploads", self.client.capabilities(refresh=True))
+        self.assertFalse(self.client.uploads_enabled())
+
+    def test_upload_session_modes_and_rewritten_video_fields(self) -> None:
+        from unittest import mock
+
+        from PIL import Image
+
+        from h3capp_comfy.client import H3cAppClient
+        from h3capp_comfy.uploads import ImageUploadSession, upload_session_for
+
+        self.assertIsNone(upload_session_for(self.client))
+        with mock.patch("h3capp_comfy.uploads.is_loopback_base_url", return_value=False):
+            auto_session = upload_session_for(self.client)
+            self.assertIsInstance(auto_session, ImageUploadSession)
+            auto_session.close()
+
+        upload_config = H3cAppConnectionConfig(
+            base_url=self.fake.url,
+            token=TOKEN,
+            poll_interval=0.01,
+            connection_grace=0.2,
+            timeout=2.0,
+            image_transfer="upload",
+        )
+        upload_client = H3cAppClient(upload_config)
+        session = upload_session_for(upload_client)
+        self.assertIsInstance(session, ImageUploadSession)
+
+        image = Path(self.tmp.name) / "clip.png"
+        Image.new("RGB", (6, 4), (20, 30, 40)).save(image, "PNG")
+        audio = Path(self.tmp.name) / "audio.wav"
+        audio.write_bytes(b"RIFF-not-uploadable")
+        payload = {
+            "first_frame_path": str(image),
+            "reference_paths": ["upload:already", str(image), {"path": str(image), "strength": 0.5}],
+            "forced_audio_path": str(audio),
+            "clips": [
+                {
+                    "first_frame_path": str(image),
+                    "last_frame_path": str(Path(self.tmp.name) / "not-local.png"),
+                    "reference_paths": [str(image)],
+                }
+            ],
+        }
+        session.rewrite_video_payload(payload)
+        self.assertTrue(payload["first_frame_path"].startswith("upload:"))
+        self.assertTrue(payload["reference_paths"][0] == "upload:already")
+        self.assertTrue(payload["reference_paths"][1].startswith("upload:"))
+        self.assertTrue(payload["reference_paths"][2]["path"].startswith("upload:"))
+        self.assertEqual(payload["reference_paths"][2]["strength"], 0.5)
+        self.assertEqual(payload["forced_audio_path"], str(audio))
+        self.assertTrue(payload["clips"][0]["first_frame_path"].startswith("upload:"))
+        self.assertTrue(payload["clips"][0]["reference_paths"][0].startswith("upload:"))
+        # One upload is reused for repeated occurrences of the same file.
+        self.assertEqual(len(self.fake.upload_requests), 1)
+        self.assertEqual(len(self.fake.uploads), 1)
+        session.close()
+        self.assertEqual(self.fake.uploads, {})
+
+        self.fake.uploads_available = False
+        with self.assertRaises(H3cAppError):
+            upload_session_for(H3cAppClient(upload_config))
+
 
 if __name__ == "__main__":
     unittest.main()

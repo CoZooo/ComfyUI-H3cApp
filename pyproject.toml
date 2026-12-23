@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "comfyui-h3capp"
-version = "0.1.0"
+version = "0.1.2"
 description = "ComfyUI nodes that call a running H3cApp instance through its native local HTTP API."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -14,8 +14,7 @@ dependencies = []
 # library plus torch/Pillow already supplied by ComfyUI. H3cApp owns all model
 # and inference dependencies; do not install them into ComfyUI for this plugin.
 classifiers = [
-    "Operating System :: MacOS",
-    "Environment :: GPU :: Apple Metal",
+    "Operating System :: OS Independent",
     "License :: OSI Approved :: MIT License",
 ]
 keywords = ["comfyui", "h3capp", "minimax-h3", "video-generation"]

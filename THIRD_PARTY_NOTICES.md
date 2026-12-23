@@ -7,7 +7,7 @@ text encoders, upscalers, RefMods, or ComfyUI.
 ## H3cApp
 
 - Project: H3cApp, upstream `https://github.com/JunzoKamahara/H3cApp`
-- Inspected revision: `792fd01d7d1b4fa6a05f21720eadd74bf05e2c63` (H3cApp 0.14.4)
+- Inspected revision: `0278cf31fa058221b9a91c049a6701fc0fc6f6d5` (H3cApp 0.14.5)
 - License: MIT, Copyright (c) 2026 Salvatore Sanfilippo
 - Use in this repository: its public API documentation and native API
   implementation were inspected to define the HTTP contract. This plugin

@@ -10,8 +10,13 @@
 ## 连接与目录
 
 - **`H3cAppConnection` Connection**：输入 `base_url`、`token`、`token_file`、`timeout`
-  （30 秒）、`poll_interval`（0.5 秒）、`connection_grace`（20 秒）。输出 `connection`、
-  `config_json`。建议使用 token 文件或 `H3CAPP_TOKEN`，不要把 token 写进分享的工作流。
+  （30 秒）、`poll_interval`（0.5 秒）、`connection_grace`（20 秒）、`image_transfer`
+  （`auto`）。输出 `connection`、`config_json`。建议使用 token 文件或 `H3CAPP_TOKEN`，
+  不要把 token 写进分享的工作流。`image_transfer` 只控制静帧图像：`auto` 在回环地址
+  使用路径、在非回环地址且 H3cApp 允许上传时上传；`upload` 总是上传，不可用时明确
+  报错；`path` 从不上传。上传适用于参考图、首尾帧以及参考集或自定义 clips 中的图片
+  字段，音频、视频和 RefMod 仍按路径发送。插件会删除本次执行的上传，H3cApp 也会在
+  24 小时后清理残留上传。
 - **`H3cAppServerInfo` Server Info**：输出 `compatible`、`api_version`、`app_version`、
   `build`、`message`、`capabilities_json`、`status_json`。要求 API v4 或更新版本。
 - **`H3cAppCatalog` Catalog**：输出 `models_json`、`loras_json`、`text_encoders_json`、

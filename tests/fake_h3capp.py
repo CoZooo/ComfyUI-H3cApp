@@ -7,6 +7,8 @@ It is not H3cApp and does not run models.
 from __future__ import annotations
 
 import copy
+import hashlib
+import io
 import json
 import os
 import threading
@@ -14,7 +16,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 TOKEN = "unit-test-token"
 RESULT_VIDEO = Path(__file__).with_name("fixtures") / "fake_result.mp4"
@@ -42,6 +44,11 @@ class FakeH3cApp:
         ]
         self.upscale_requests: list[dict[str, Any]] = []
         self.extract_requests: list[dict[str, Any]] = []
+        self.uploads: dict[str, dict[str, Any]] = {}
+        self.upload_requests: list[dict[str, Any]] = []
+        self.deleted_uploads: list[str] = []
+        self.uploads_supported = True
+        self.uploads_available = True
         self.model_selects: list[dict[str, Any]] = []
         self.models = [
             {"id": "model-minimax-bf16", "name": "MiniMax H3 BF16", "path": "/models/h3-bf16.safetensors", "active": True},
@@ -76,13 +83,18 @@ class FakeH3cApp:
             def log_message(self, fmt: str, *args: Any) -> None:
                 return
 
-            def _body(self) -> Any:
+            def _raw_body(self) -> bytes:
                 length = int(self.headers.get("Content-Length") or 0)
                 if not length:
-                    return {}
-                return json.loads(self.rfile.read(length).decode("utf-8"))
+                    return b""
+                return self.rfile.read(length)
 
             def _send(self, status: int, payload: Any) -> None:
+                if status == 204:
+                    self.send_response(status)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
                 data = json.dumps(payload).encode("utf-8")
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json")
@@ -92,13 +104,25 @@ class FakeH3cApp:
 
             def _handle(self, method: str) -> None:
                 parsed = urlparse(self.path)
-                body = self._body() if method == "POST" else None
+                raw = self._raw_body() if method in ("POST", "DELETE") else b""
+                if method == "POST" and parsed.path != "/api/uploads":
+                    body: Any = json.loads(raw.decode("utf-8")) if raw else {}
+                elif method == "POST":
+                    body = raw
+                else:
+                    body = None
                 if self.headers.get("Authorization") != "Bearer " + fake.token:
                     self._send(401, {"error": "unauthorized"})
                     return
                 with fake.lock:
                     fake.requests.append({"method": method, "path": parsed.path, "query": parsed.query, "body": body})
-                    status, payload, drop = fake.handle(method, parsed.path, parse_qs(parsed.query), body)
+                    status, payload, drop = fake.handle(
+                        method,
+                        parsed.path,
+                        parse_qs(parsed.query),
+                        body,
+                        content_type=str(self.headers.get("Content-Type") or ""),
+                    )
                 if drop:
                     self.close_connection = True
                     try:
@@ -113,6 +137,9 @@ class FakeH3cApp:
 
             def do_POST(self) -> None:
                 self._handle("POST")
+
+            def do_DELETE(self) -> None:
+                self._handle("DELETE")
 
         self.httpd = ThreadingHTTPServer(("127.0.0.1", self.port), Handler)
         self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
@@ -214,15 +241,139 @@ class FakeH3cApp:
             elif job["polls"] == 2:
                 job["progress"] = 0.65
 
-    def handle(self, method: str, path: str, query: dict[str, list[str]], body: Any) -> tuple[int, Any, bool]:
+    def _upload_ids(self, value: Any) -> list[str]:
+        found: list[str] = []
+        stack = [value]
+        while stack:
+            item = stack.pop()
+            if isinstance(item, str) and item.startswith("upload:"):
+                found.append(item[len("upload:") :])
+            elif isinstance(item, dict):
+                stack.extend(item.values())
+            elif isinstance(item, (list, tuple)):
+                stack.extend(item)
+        return found
+
+    def _active_job_uses_upload(self, upload_id: str) -> bool:
+        for job in self.jobs.values():
+            if job["state"] in ("accepted", "running") and upload_id in self._upload_ids(job.get("payload")):
+                return True
+        return False
+
+    def handle(
+        self,
+        method: str,
+        path: str,
+        query: dict[str, list[str]],
+        body: Any,
+        content_type: str = "",
+    ) -> tuple[int, Any, bool]:
         if path == "/api/capabilities":
-            return 200, {
+            capabilities: dict[str, Any] = {
                 "api_version": 4,
-                "app_version": "0.14.4-test",
+                "app_version": "0.14.5-test",
                 "build": "test",
                 "endpoints": ["status", "jobs", "generate", "validate", "upscale-file", "refmods-extract", "models", "loras", "text-encoders", "upscalers", "refmods"],
                 "jobs": {"states": ["accepted", "running", "completed", "failed", "cancelled", "interrupted"]},
-            }, False
+            }
+            if self.uploads_supported:
+                capabilities["endpoints"] = capabilities["endpoints"] + ["uploads", "uploads-delete"]
+                capabilities["uploads"] = {
+                    "enabled": self.uploads_available,
+                    "field": "file",
+                    "ref_prefix": "upload:",
+                    "allowed_content_types": ["image/png", "image/jpeg", "image/webp"],
+                    "max_files": 1,
+                    "max_bytes": 33554432,
+                    "max_body_bytes": 33619968,
+                    "max_pixels": 33554432,
+                    "max_concurrent": 2,
+                    "quota_bytes": 1073741824,
+                    "ttl_seconds": 86400,
+                    "requires_content_length": True,
+                    "max_stored_bytes": 167772160,
+                    "stored_content_type": "image/png",
+                    "normalization_profile": "png-rgba8-v1",
+                    "fields": {
+                        "image": ["references"],
+                        "video": [
+                            "first_frame_path",
+                            "last_frame_path",
+                            "reference_paths",
+                            "clips[].first_frame_path",
+                            "clips[].last_frame_path",
+                            "clips[].reference_paths",
+                        ],
+                    },
+                }
+            return 200, capabilities, False
+        if path == "/api/uploads" and method == "POST":
+            if not self.uploads_supported:
+                return 404, {"error": "upload route not supported"}, False
+            if not self.uploads_available:
+                return 503, {"error": "uploads are unavailable"}, False
+            if not content_type.lower().startswith("multipart/form-data; boundary="):
+                return 415, {"error": "multipart/form-data required"}, False
+            boundary = content_type.split("boundary=", 1)[1].strip().strip('"')
+            if not isinstance(body, (bytes, bytearray)) or not boundary:
+                return 400, {"error": "invalid multipart body"}, False
+            prefix = ("--" + boundary + "\r\n").encode("ascii")
+            suffix = ("\r\n--" + boundary + "--\r\n").encode("ascii")
+            if not body.startswith(prefix) or not body.endswith(suffix):
+                return 400, {"error": "malformed multipart boundaries"}, False
+            part = bytes(body[len(prefix) : -len(suffix)])
+            if b"\r\n\r\n" not in part:
+                return 400, {"error": "missing multipart headers"}, False
+            header_bytes, picture = part.split(b"\r\n\r\n", 1)
+            headers = header_bytes.decode("utf-8", "replace")
+            if 'name="file"' not in headers:
+                return 400, {"error": "expected one part named file"}, False
+            part_type = ""
+            for line in headers.split("\r\n"):
+                if line.lower().startswith("content-type:"):
+                    part_type = line.split(":", 1)[1].strip().lower()
+            if part_type not in ("image/png", "image/jpeg", "image/webp"):
+                return 415, {"error": "unsupported image type"}, False
+            if len(picture) > 33554432:
+                return 413, {"error": "image too large"}, False
+            try:
+                from PIL import Image
+
+                with Image.open(io.BytesIO(picture)) as picture_image:
+                    width, height = picture_image.size
+            except Exception:
+                return 400, {"error": "not a decodable image"}, False
+            upload_id = uuid.uuid4().hex
+            digest = hashlib.sha256(picture).hexdigest()
+            record = {
+                "upload_id": upload_id,
+                "ref": "upload:" + upload_id,
+                "content_type": part_type,
+                "width": width,
+                "height": height,
+                "bytes": len(picture),
+                "sha256": digest,
+                "stored_content_type": "image/png",
+                "stored_bytes": len(picture),
+                "stored_sha256": digest,
+                "normalization_profile": "png-rgba8-v1",
+                "expires_at": "fake-expiry",
+                "expires_in": 86400,
+            }
+            self.uploads[upload_id] = record
+            self.upload_requests.append(
+                {"content_type": content_type, "part_content_type": part_type, "bytes": len(picture)}
+            )
+            return 201, copy.deepcopy(record), False
+        if path.startswith("/api/uploads/") and method == "DELETE":
+            upload_id = unquote(path[len("/api/uploads/") :])
+            if upload_id not in self.uploads:
+                return 404, {"error": "upload not found"}, False
+            if self._active_job_uses_upload(upload_id):
+                return 409, {"error": "upload is being read by an active job"}, False
+            self.uploads.pop(upload_id, None)
+            self.deleted_uploads.append(upload_id)
+            return 204, None, False
         if path == "/api/status":
             active = self.jobs.get(self.active_job or "")
             return 200, {

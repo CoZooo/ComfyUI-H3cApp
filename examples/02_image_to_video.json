@@ -72,6 +72,15 @@
             "name": "connection_grace"
           },
           "link": null
+        },
+        {
+          "localized_name": "image_transfer",
+          "name": "image_transfer",
+          "type": "COMBO",
+          "widget": {
+            "name": "image_transfer"
+          },
+          "link": null
         }
       ],
       "outputs": [
@@ -100,7 +109,8 @@
         "",
         30,
         0.5,
-        20
+        20,
+        "auto"
       ],
       "widgets_values_named": {
         "base_url": "",
@@ -108,7 +118,8 @@
         "token_file": "",
         "timeout": 30,
         "poll_interval": 0.5,
-        "connection_grace": 20
+        "connection_grace": 20,
+        "image_transfer": "auto"
       }
     },
     {

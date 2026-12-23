@@ -23,6 +23,7 @@ TEXT_ENCODER_TYPE = "H3CAPP_TEXT_ENCODER"
 LORA_TYPE = "H3CAPP_LORA"
 REFERENCE_TYPE = "H3CAPP_REFERENCE"
 
+IMAGE_TRANSFER_MODES = ["auto", "upload", "path"]
 COMPUTE_MODES = ["auto", "attentionCache", "resident", "ssdStreaming"]
 SPEED_MODES = ["quality", "fast", "fastest"]
 SAMPLERS = ["saved", "auto", "euler", "renoise"]
@@ -73,6 +74,10 @@ def default_token_file() -> str:
     return os.path.expanduser(value)
 
 
+def default_image_transfer() -> str:
+    return (os.getenv("H3CAPP_IMAGE_TRANSFER") or "auto").strip().lower() or "auto"
+
+
 def normalize_base_url(value: str) -> str:
     raw = (value or "").strip()
     if not raw:
@@ -95,12 +100,20 @@ class H3cAppConnectionConfig:
     timeout: float = 30.0
     poll_interval: float = 0.5
     connection_grace: float = 20.0
+    image_transfer: str = field(default_factory=default_image_transfer)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "base_url", normalize_base_url(self.base_url))
         object.__setattr__(self, "timeout", max(0.1, float(self.timeout)))
         object.__setattr__(self, "poll_interval", max(0.05, float(self.poll_interval)))
         object.__setattr__(self, "connection_grace", max(0.0, float(self.connection_grace)))
+        transfer = str(self.image_transfer or "auto").strip().lower()
+        if transfer not in IMAGE_TRANSFER_MODES:
+            raise H3cAppError(
+                f"Invalid image_transfer mode {self.image_transfer!r}. "
+                f"Use one of: {', '.join(IMAGE_TRANSFER_MODES)}."
+            )
+        object.__setattr__(self, "image_transfer", transfer)
 
     def resolved_token_file(self) -> str:
         return os.path.expanduser(self.token_file.strip()) if self.token_file.strip() else default_token_file()
