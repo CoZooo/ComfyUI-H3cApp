@@ -1,0 +1,157 @@
+{
+  "1": {
+    "inputs": {
+      "image": "h3capp_edit_input.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Source Image for Edit"
+    }
+  },
+  "2": {
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "H3cAppImageReference",
+    "_meta": {
+      "title": "Image Reference"
+    }
+  },
+  "3": {
+    "inputs": {
+      "prompt": "Edit the input image: replace the overcast sky with a warm golden-hour sunset, preserve the subject, composition, and fine textures.",
+      "image_size": "square-standard",
+      "width": 1024,
+      "height": 1024,
+      "seed": "2026122207",
+      "count": 1,
+      "reference_short_edge": 1024,
+      "reference_latents": true,
+      "codecopsd": false,
+      "timeout_seconds": 3600,
+      "connection": [
+        "5",
+        0
+      ],
+      "references": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "H3cAppImageGenerate",
+    "_meta": {
+      "title": "H3cApp Image Generate (Edit)"
+    }
+  },
+  "4": {
+    "inputs": {
+      "filename_prefix": "H3cApp/edited_image",
+      "images": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save Image (native ComfyUI)"
+    }
+  },
+  "5": {
+    "inputs": {
+      "base_url": "",
+      "token": "",
+      "token_file": "",
+      "timeout": 30,
+      "poll_interval": 0.5,
+      "connection_grace": 20
+    },
+    "class_type": "H3cAppConnection",
+    "_meta": {
+      "title": "H3CApp Connection"
+    }
+  },
+  "6": {
+    "inputs": {
+      "prompt": "Cinematic close-up of a paper boat drifting down a rain-soaked city gutter at night, neon reflections rippling across the water, macro lens, shallow depth of field.",
+      "size_profile": "square-small",
+      "width": 512,
+      "height": 512,
+      "custom_x2": false,
+      "seconds": 5,
+      "steps": 20,
+      "reuse": 2,
+      "compute_mode": "auto",
+      "speed_mode": "quality",
+      "dit_layers": 50,
+      "dit_layer_order": "hyperflow",
+      "fast_attention": false,
+      "sol_attention": false,
+      "codecopsd": false,
+      "sol_tau": "0.5",
+      "seed": "2026122208",
+      "frame_latents": false,
+      "chained": false,
+      "chain_clip_seconds": 7,
+      "count": 1,
+      "clip_prompts_json": "",
+      "clip_references_json": "",
+      "clips_json": "",
+      "forced_audio_offset": 0,
+      "sampler": "default",
+      "audio_shift": -1,
+      "timeout_seconds": 3600,
+      "continue_from": "",
+      "connection": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "H3cAppVideoGenerate",
+    "_meta": {
+      "title": "H3cApp Video Generate"
+    }
+  },
+  "7": {
+    "inputs": {
+      "filename_prefix": "video/H3cApp_mixed",
+      "format": "mp4",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "6",
+        0
+      ]
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "Save Video"
+    }
+  },
+  "8": {
+    "inputs": {
+      "video": [
+        "6",
+        0
+      ]
+    },
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "Extract Video Frames (native ComfyUI)"
+    }
+  },
+  "9": {
+    "inputs": {
+      "images": [
+        "8",
+        0
+      ]
+    },
+    "class_type": "PreviewImage",
+    "_meta": {
+      "title": "Preview Extracted Frames"
+    }
+  }
+}

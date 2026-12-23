@@ -1,0 +1,136 @@
+{
+  "1": {
+    "inputs": {
+      "image": "h3capp_style.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Style / Character Image"
+    }
+  },
+  "2": {
+    "inputs": {
+      "file": "h3capp_reference.mp4"
+    },
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "Reference Video"
+    }
+  },
+  "3": {
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "H3cAppImageReference",
+    "_meta": {
+      "title": "Image Reference"
+    }
+  },
+  "4": {
+    "inputs": {
+      "sound": false,
+      "video": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "H3cAppVideoReference",
+    "_meta": {
+      "title": "Video Reference (motion / light)"
+    }
+  },
+  "5": {
+    "inputs": {
+      "references_a": [
+        "3",
+        0
+      ],
+      "references_b": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "H3cAppCombineReferences",
+    "_meta": {
+      "title": "Combine References"
+    }
+  },
+  "6": {
+    "inputs": {
+      "base_url": "",
+      "token": "",
+      "token_file": "",
+      "timeout": 30,
+      "poll_interval": 0.5,
+      "connection_grace": 20
+    },
+    "class_type": "H3cAppConnection",
+    "_meta": {
+      "title": "H3CApp Connection"
+    }
+  },
+  "7": {
+    "inputs": {
+      "prompt": "Use the reference image for character design and palette, and the reference video for lighting and camera movement. A traveler walks through a lantern-lit night market, gentle tracking shot, consistent identity.",
+      "size_profile": "landscape-large",
+      "width": 512,
+      "height": 512,
+      "custom_x2": false,
+      "seconds": 5,
+      "steps": 20,
+      "reuse": 2,
+      "compute_mode": "auto",
+      "speed_mode": "quality",
+      "dit_layers": 50,
+      "dit_layer_order": "hyperflow",
+      "fast_attention": false,
+      "sol_attention": false,
+      "codecopsd": false,
+      "sol_tau": "0.5",
+      "seed": "2026122205",
+      "frame_latents": false,
+      "chained": false,
+      "chain_clip_seconds": 7,
+      "count": 1,
+      "clip_prompts_json": "",
+      "clip_references_json": "",
+      "clips_json": "",
+      "forced_audio_offset": 0,
+      "sampler": "default",
+      "audio_shift": -1,
+      "timeout_seconds": 3600,
+      "continue_from": "",
+      "connection": [
+        "6",
+        0
+      ],
+      "references": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "H3cAppVideoGenerate",
+    "_meta": {
+      "title": "Video from Image and Video References"
+    }
+  },
+  "8": {
+    "inputs": {
+      "filename_prefix": "video/H3cApp_references",
+      "format": "mp4",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "7",
+        0
+      ]
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "Save Video"
+    }
+  }
+}

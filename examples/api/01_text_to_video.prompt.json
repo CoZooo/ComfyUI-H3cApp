@@ -1,0 +1,73 @@
+{
+  "1": {
+    "inputs": {
+      "base_url": "",
+      "token": "",
+      "token_file": "",
+      "timeout": 30,
+      "poll_interval": 0.5,
+      "connection_grace": 20
+    },
+    "class_type": "H3cAppConnection",
+    "_meta": {
+      "title": "H3CApp Connection"
+    }
+  },
+  "2": {
+    "inputs": {
+      "prompt": "A red fox walking through a snowy pine forest at dawn, soft golden light, natural fur detail, cinematic wildlife photography.",
+      "size_profile": "landscape-large",
+      "width": 512,
+      "height": 512,
+      "custom_x2": false,
+      "seconds": 5,
+      "steps": 20,
+      "reuse": 2,
+      "compute_mode": "auto",
+      "speed_mode": "quality",
+      "dit_layers": 50,
+      "dit_layer_order": "hyperflow",
+      "fast_attention": false,
+      "sol_attention": false,
+      "codecopsd": false,
+      "sol_tau": "0.5",
+      "seed": "2026122201",
+      "frame_latents": false,
+      "chained": false,
+      "chain_clip_seconds": 7,
+      "count": 1,
+      "clip_prompts_json": "",
+      "clip_references_json": "",
+      "clips_json": "",
+      "forced_audio_offset": 0,
+      "sampler": "default",
+      "audio_shift": -1,
+      "timeout_seconds": 3600,
+      "continue_from": "",
+      "connection": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "H3cAppVideoGenerate",
+    "_meta": {
+      "title": "Text to Video"
+    }
+  },
+  "3": {
+    "inputs": {
+      "filename_prefix": "video/H3cApp_t2v",
+      "format": "mp4",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "Save Video (native ComfyUI)"
+    }
+  }
+}

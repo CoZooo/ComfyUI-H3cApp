@@ -1,0 +1,5 @@
+# No third-party Python packages are required by this plugin.
+#
+# ComfyUI already provides torch, numpy, Pillow, aiohttp and the ComfyUI APIs.
+# H3cApp is a separate application and owns its model/inference dependencies.
+# Do not install H3cApp's ML stack into ComfyUI to use this client.

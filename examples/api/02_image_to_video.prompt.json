@@ -1,0 +1,86 @@
+{
+  "1": {
+    "inputs": {
+      "base_url": "",
+      "token": "",
+      "token_file": "",
+      "timeout": 30,
+      "poll_interval": 0.5,
+      "connection_grace": 20
+    },
+    "class_type": "H3cAppConnection",
+    "_meta": {
+      "title": "H3CApp Connection"
+    }
+  },
+  "2": {
+    "inputs": {
+      "image": "h3capp_example.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Input Image (choose/upload)"
+    }
+  },
+  "3": {
+    "inputs": {
+      "prompt": "Animate the input image naturally. A gentle breeze moves the leaves and clothing while the camera slowly pushes in toward the subject, preserving identity and composition.",
+      "size_profile": "landscape-large",
+      "width": 512,
+      "height": 512,
+      "custom_x2": false,
+      "seconds": 5,
+      "steps": 20,
+      "reuse": 2,
+      "compute_mode": "auto",
+      "speed_mode": "quality",
+      "dit_layers": 50,
+      "dit_layer_order": "hyperflow",
+      "fast_attention": false,
+      "sol_attention": false,
+      "codecopsd": false,
+      "sol_tau": "0.5",
+      "seed": "2026122202",
+      "frame_latents": false,
+      "chained": false,
+      "chain_clip_seconds": 7,
+      "count": 1,
+      "clip_prompts_json": "",
+      "clip_references_json": "",
+      "clips_json": "",
+      "forced_audio_offset": 0,
+      "sampler": "default",
+      "audio_shift": -1,
+      "timeout_seconds": 3600,
+      "continue_from": "",
+      "connection": [
+        "1",
+        0
+      ],
+      "first_frame": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "H3cAppVideoGenerate",
+    "_meta": {
+      "title": "Image to Video"
+    }
+  },
+  "4": {
+    "inputs": {
+      "filename_prefix": "video/H3cApp_i2v",
+      "format": "mp4",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "Save Video"
+    }
+  }
+}

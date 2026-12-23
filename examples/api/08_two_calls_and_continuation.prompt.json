@@ -1,0 +1,154 @@
+{
+  "1": {
+    "inputs": {
+      "base_url": "",
+      "token": "",
+      "token_file": "",
+      "timeout": 30,
+      "poll_interval": 0.5,
+      "connection_grace": 20
+    },
+    "class_type": "H3cAppConnection",
+    "_meta": {
+      "title": "H3CApp Connection"
+    }
+  },
+  "2": {
+    "inputs": {
+      "prompt": "A glassblower shaping a glowing vase in a workshop, sparks drifting in warm side light, slow cinematic push-in.",
+      "size_profile": "square",
+      "width": 512,
+      "height": 512,
+      "custom_x2": false,
+      "seconds": 5,
+      "steps": 20,
+      "reuse": 2,
+      "compute_mode": "auto",
+      "speed_mode": "quality",
+      "dit_layers": 50,
+      "dit_layer_order": "hyperflow",
+      "fast_attention": false,
+      "sol_attention": false,
+      "codecopsd": false,
+      "sol_tau": "0.5",
+      "seed": "2026122223",
+      "frame_latents": false,
+      "chained": false,
+      "chain_clip_seconds": 7,
+      "count": 1,
+      "clip_prompts_json": "",
+      "clip_references_json": "",
+      "clips_json": "",
+      "forced_audio_offset": 0,
+      "sampler": "default",
+      "audio_shift": -1,
+      "timeout_seconds": 3600,
+      "continue_from": "",
+      "connection": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "H3cAppVideoGenerate",
+    "_meta": {
+      "title": "First H3cApp Call: Generate"
+    }
+  },
+  "3": {
+    "inputs": {
+      "size_profile": "square",
+      "carry_frames": 22,
+      "crop_x": 0.5,
+      "crop_y": 0.5,
+      "timeout_seconds": 600,
+      "video": [
+        "2",
+        0
+      ],
+      "connection": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "H3cAppContinueVideoImport",
+    "_meta": {
+      "title": "Import Generated Video for Continuation"
+    }
+  },
+  "4": {
+    "inputs": {
+      "prompt": "Continue naturally: the glassblower lifts the finished vase toward the window as sunlight catches the glass.",
+      "size_profile": "square",
+      "width": 512,
+      "height": 512,
+      "custom_x2": false,
+      "seconds": 5,
+      "steps": 20,
+      "reuse": 2,
+      "compute_mode": "auto",
+      "speed_mode": "quality",
+      "dit_layers": 50,
+      "dit_layer_order": "hyperflow",
+      "fast_attention": false,
+      "sol_attention": false,
+      "codecopsd": false,
+      "sol_tau": "0.5",
+      "seed": "2026122224",
+      "frame_latents": false,
+      "chained": false,
+      "chain_clip_seconds": 7,
+      "count": 1,
+      "clip_prompts_json": "",
+      "clip_references_json": "",
+      "clips_json": "",
+      "forced_audio_offset": 0,
+      "sampler": "default",
+      "audio_shift": -1,
+      "timeout_seconds": 3600,
+      "continue_from": [
+        "3",
+        0
+      ],
+      "connection": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "H3cAppVideoGenerate",
+    "_meta": {
+      "title": "Second H3cApp Call: Continue"
+    }
+  },
+  "5": {
+    "inputs": {
+      "filename_prefix": "video/H3cApp_continue_part1",
+      "format": "mp4",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "Save Video"
+    }
+  },
+  "6": {
+    "inputs": {
+      "filename_prefix": "video/H3cApp_continue_part2",
+      "format": "mp4",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "Save Video"
+    }
+  }
+}

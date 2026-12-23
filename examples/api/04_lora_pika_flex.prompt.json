@@ -1,0 +1,95 @@
+{
+  "1": {
+    "inputs": {
+      "base_url": "",
+      "token": "",
+      "token_file": "",
+      "timeout": 30,
+      "poll_interval": 0.5,
+      "connection_grace": 20
+    },
+    "class_type": "H3cAppConnection",
+    "_meta": {
+      "title": "H3CApp Connection"
+    }
+  },
+  "2": {
+    "inputs": {
+      "lora_name": "Pika-H3-Flex",
+      "refresh": "refresh",
+      "use_saved_strength": true,
+      "strength": 1,
+      "sampler": "saved",
+      "audio_shift": -1,
+      "connection": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "H3cAppLora",
+    "_meta": {
+      "title": "Pika-H3-Flex (select installed LoRA)"
+    }
+  },
+  "3": {
+    "inputs": {
+      "prompt": "A focused craftsperson assembling a tiny mechanical bird on a sunlit workbench, slow orbit camera, fine brass and glass detail, shallow depth of field.",
+      "size_profile": "square",
+      "width": 512,
+      "height": 512,
+      "custom_x2": false,
+      "seconds": 5,
+      "steps": 6,
+      "reuse": 1,
+      "compute_mode": "auto",
+      "speed_mode": "quality",
+      "dit_layers": 50,
+      "dit_layer_order": "hyperflow",
+      "fast_attention": false,
+      "sol_attention": false,
+      "codecopsd": false,
+      "sol_tau": "0.5",
+      "seed": "2026122204",
+      "frame_latents": false,
+      "chained": false,
+      "chain_clip_seconds": 7,
+      "count": 1,
+      "clip_prompts_json": "",
+      "clip_references_json": "",
+      "clips_json": "",
+      "forced_audio_offset": 0,
+      "sampler": "auto",
+      "audio_shift": 0,
+      "timeout_seconds": 3600,
+      "continue_from": "",
+      "connection": [
+        "1",
+        0
+      ],
+      "loras": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "H3cAppVideoGenerate",
+    "_meta": {
+      "title": "Video with LoRA (Pika-H3-Flex example)"
+    }
+  },
+  "4": {
+    "inputs": {
+      "filename_prefix": "video/H3cApp_pika_flex",
+      "format": "mp4",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "Save Video"
+    }
+  }
+}

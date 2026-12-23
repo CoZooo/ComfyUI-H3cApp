@@ -1,0 +1,774 @@
+{
+  "id": "f38ede85-98c1-48cf-b3c1-948a0f700fa8",
+  "revision": 0,
+  "last_node_id": 4,
+  "last_link_id": 4,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "H3cAppConnection",
+      "pos": [
+        -60,
+        80
+      ],
+      "size": [
+        303.3306640625,
+        198
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "base_url",
+          "name": "base_url",
+          "type": "STRING",
+          "widget": {
+            "name": "base_url"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "token",
+          "name": "token",
+          "type": "STRING",
+          "widget": {
+            "name": "token"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "token_file",
+          "name": "token_file",
+          "type": "STRING",
+          "widget": {
+            "name": "token_file"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "timeout",
+          "name": "timeout",
+          "type": "FLOAT",
+          "widget": {
+            "name": "timeout"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "poll_interval",
+          "name": "poll_interval",
+          "type": "FLOAT",
+          "widget": {
+            "name": "poll_interval"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "connection_grace",
+          "name": "connection_grace",
+          "type": "FLOAT",
+          "widget": {
+            "name": "connection_grace"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "connection",
+          "name": "connection",
+          "type": "H3CAPP_CONNECTION",
+          "links": [
+            1,
+            3
+          ]
+        },
+        {
+          "localized_name": "config_json",
+          "name": "config_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "H3CApp Connection",
+      "properties": {
+        "Node name for S&R": "H3cAppConnection"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        30,
+        0.5,
+        20
+      ],
+      "widgets_values_named": {
+        "base_url": "",
+        "token": "",
+        "token_file": "",
+        "timeout": 30,
+        "poll_interval": 0.5,
+        "connection_grace": 20
+      }
+    },
+    {
+      "id": 2,
+      "type": "H3cAppVideoGenerate",
+      "pos": [
+        300,
+        80
+      ],
+      "size": [
+        400,
+        880
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "connection",
+          "name": "connection",
+          "shape": 7,
+          "type": "H3CAPP_CONNECTION",
+          "link": 1
+        },
+        {
+          "localized_name": "text_encoder",
+          "name": "text_encoder",
+          "shape": 7,
+          "type": "H3CAPP_TEXT_ENCODER",
+          "link": null
+        },
+        {
+          "localized_name": "first_frame",
+          "name": "first_frame",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "last_frame",
+          "name": "last_frame",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "forced_audio",
+          "name": "forced_audio",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "localized_name": "references",
+          "name": "references",
+          "shape": 7,
+          "type": "H3CAPP_REFERENCE",
+          "link": null
+        },
+        {
+          "localized_name": "loras",
+          "name": "loras",
+          "shape": 7,
+          "type": "H3CAPP_LORA",
+          "link": null
+        },
+        {
+          "localized_name": "prompt",
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "size_profile",
+          "name": "size_profile",
+          "type": "COMBO",
+          "widget": {
+            "name": "size_profile"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "custom_x2",
+          "name": "custom_x2",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "custom_x2"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seconds",
+          "name": "seconds",
+          "type": "INT",
+          "widget": {
+            "name": "seconds"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "steps",
+          "name": "steps",
+          "type": "INT",
+          "widget": {
+            "name": "steps"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "reuse",
+          "name": "reuse",
+          "type": "INT",
+          "widget": {
+            "name": "reuse"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "compute_mode",
+          "name": "compute_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "compute_mode"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "speed_mode",
+          "name": "speed_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "speed_mode"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "dit_layers",
+          "name": "dit_layers",
+          "type": "INT",
+          "widget": {
+            "name": "dit_layers"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "dit_layer_order",
+          "name": "dit_layer_order",
+          "type": "COMBO",
+          "widget": {
+            "name": "dit_layer_order"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "fast_attention",
+          "name": "fast_attention",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "fast_attention"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "sol_attention",
+          "name": "sol_attention",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "sol_attention"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codecopsd",
+          "name": "codecopsd",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "codecopsd"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "sol_tau",
+          "name": "sol_tau",
+          "type": "COMBO",
+          "widget": {
+            "name": "sol_tau"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "STRING",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "frame_latents",
+          "name": "frame_latents",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "frame_latents"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "chained",
+          "name": "chained",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "chained"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "chain_clip_seconds",
+          "name": "chain_clip_seconds",
+          "type": "COMBO",
+          "widget": {
+            "name": "chain_clip_seconds"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "count",
+          "name": "count",
+          "type": "INT",
+          "widget": {
+            "name": "count"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "clip_prompts_json",
+          "name": "clip_prompts_json",
+          "type": "STRING",
+          "widget": {
+            "name": "clip_prompts_json"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "clip_references_json",
+          "name": "clip_references_json",
+          "type": "STRING",
+          "widget": {
+            "name": "clip_references_json"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "clips_json",
+          "name": "clips_json",
+          "type": "STRING",
+          "widget": {
+            "name": "clips_json"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "forced_audio_offset",
+          "name": "forced_audio_offset",
+          "type": "FLOAT",
+          "widget": {
+            "name": "forced_audio_offset"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "sampler",
+          "name": "sampler",
+          "type": "COMBO",
+          "widget": {
+            "name": "sampler"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "audio_shift",
+          "name": "audio_shift",
+          "type": "FLOAT",
+          "widget": {
+            "name": "audio_shift"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "timeout_seconds",
+          "name": "timeout_seconds",
+          "type": "INT",
+          "widget": {
+            "name": "timeout_seconds"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "continue_from",
+          "name": "continue_from",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "continue_from"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            2
+          ]
+        },
+        {
+          "localized_name": "videos",
+          "name": "videos",
+          "shape": 6,
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "paths_json",
+          "name": "paths_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "job_json",
+          "name": "job_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Generate Base Video",
+      "properties": {
+        "Node name for S&R": "H3cAppVideoGenerate"
+      },
+      "widgets_values": [
+        "A hummingbird hovering beside a bright red flower, wings frozen in crisp detail, shimmering droplets, shallow depth of field, natural documentary look.",
+        "square-small",
+        512,
+        512,
+        false,
+        5,
+        20,
+        2,
+        "auto",
+        "quality",
+        50,
+        "hyperflow",
+        false,
+        false,
+        false,
+        "0.5",
+        "2026122206",
+        false,
+        false,
+        7,
+        1,
+        "",
+        "",
+        "",
+        0,
+        "default",
+        -1,
+        3600,
+        ""
+      ],
+      "widgets_values_named": {
+        "prompt": "A hummingbird hovering beside a bright red flower, wings frozen in crisp detail, shimmering droplets, shallow depth of field, natural documentary look.",
+        "size_profile": "square-small",
+        "width": 512,
+        "height": 512,
+        "custom_x2": false,
+        "seconds": 5,
+        "steps": 20,
+        "reuse": 2,
+        "compute_mode": "auto",
+        "speed_mode": "quality",
+        "dit_layers": 50,
+        "dit_layer_order": "hyperflow",
+        "fast_attention": false,
+        "sol_attention": false,
+        "codecopsd": false,
+        "sol_tau": "0.5",
+        "seed": "2026122206",
+        "frame_latents": false,
+        "chained": false,
+        "chain_clip_seconds": 7,
+        "count": 1,
+        "clip_prompts_json": "",
+        "clip_references_json": "",
+        "clips_json": "",
+        "forced_audio_offset": 0,
+        "sampler": "default",
+        "audio_shift": -1,
+        "timeout_seconds": 3600,
+        "continue_from": ""
+      }
+    },
+    {
+      "id": 3,
+      "type": "H3cAppVideoUpscale",
+      "pos": [
+        780,
+        80
+      ],
+      "size": [
+        323.4146484375,
+        218
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "link": 2
+        },
+        {
+          "localized_name": "connection",
+          "name": "connection",
+          "shape": 7,
+          "type": "H3CAPP_CONNECTION",
+          "link": 3
+        },
+        {
+          "localized_name": "upscaler",
+          "name": "upscaler",
+          "type": "COMBO",
+          "widget": {
+            "name": "upscaler"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "scale",
+          "name": "scale",
+          "type": "FLOAT",
+          "widget": {
+            "name": "scale"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "output_path",
+          "name": "output_path",
+          "type": "STRING",
+          "widget": {
+            "name": "output_path"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "timeout_seconds",
+          "name": "timeout_seconds",
+          "type": "INT",
+          "widget": {
+            "name": "timeout_seconds"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            4
+          ]
+        },
+        {
+          "localized_name": "path",
+          "name": "path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "info_json",
+          "name": "info_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "H3cApp Video Upscale (choose available engine)",
+      "properties": {
+        "Node name for S&R": "H3cAppVideoUpscale"
+      },
+      "widgets_values": [
+        "standard",
+        false,
+        "refresh",
+        2,
+        "",
+        3600
+      ],
+      "widgets_values_named": {
+        "upscaler": "standard",
+        "Auto-refresh after generation": false,
+        "refresh": "refresh",
+        "scale": 2,
+        "output_path": "",
+        "timeout_seconds": 3600
+      }
+    },
+    {
+      "id": 4,
+      "type": "SaveVideo",
+      "pos": [
+        1260,
+        80
+      ],
+      "size": [
+        270,
+        106
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "link": 4
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "format"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codec",
+          "name": "format.codec",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "format.codec"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codec",
+          "name": "codec",
+          "shape": 7,
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "codec"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "video/H3cApp_upscaled",
+        "mp4",
+        "auto",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/H3cApp_upscaled",
+        "format": "mp4",
+        "format.codec": "auto",
+        "codec": "auto"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "H3CAPP_CONNECTION"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "VIDEO"
+    ],
+    [
+      3,
+      1,
+      0,
+      3,
+      1,
+      "H3CAPP_CONNECTION"
+    ],
+    [
+      4,
+      3,
+      0,
+      4,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}

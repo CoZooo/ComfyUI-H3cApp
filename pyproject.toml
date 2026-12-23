@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "comfyui-h3capp"
+version = "0.1.0"
+description = "ComfyUI nodes that call a running H3cApp instance through its native local HTTP API."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+dependencies = []
+# The plugin itself needs no third-party Python packages. It uses the standard
+# library plus torch/Pillow already supplied by ComfyUI. H3cApp owns all model
+# and inference dependencies; do not install them into ComfyUI for this plugin.
+classifiers = [
+    "Operating System :: MacOS",
+    "Environment :: GPU :: Apple Metal",
+    "License :: OSI Approved :: MIT License",
+]
+keywords = ["comfyui", "h3capp", "minimax-h3", "video-generation"]
+
+[project.urls]
+Repository = "https://github.com/CoZooo/ComfyUI-H3cApp"
+Issues = "https://github.com/CoZooo/ComfyUI-H3cApp/issues"
+
+[tool.comfy]
+DisplayName = "ComfyUI-H3cApp"
+PublisherId = "cozooo"
+Icon = ""
+# The video/image output sockets and remote combos rely on the ComfyUI V3 API.
+# Only ComfyUI 0.42.0 was exercised with this plugin; this is not a claim that
+# earlier or later frontend releases are equivalent.
+requires-comfyui = ">=0.42.0"
+
+[tool.setuptools]
+# ComfyUI loads this checkout from custom_nodes.
+packages = ["h3capp_comfy"]

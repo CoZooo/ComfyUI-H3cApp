@@ -1,0 +1,17 @@
+# Python / test artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+
+# Local isolated ComfyUI / fake-backend state created during verification
+.comfy-test/
+*.log
+
+# User/editor files
+.DS_Store
+.idea/
+.vscode/

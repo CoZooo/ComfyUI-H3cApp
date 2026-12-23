@@ -1,0 +1,94 @@
+{
+  "1": {
+    "inputs": {
+      "base_url": "",
+      "token": "",
+      "token_file": "",
+      "timeout": 30,
+      "poll_interval": 0.5,
+      "connection_grace": 20
+    },
+    "class_type": "H3cAppConnection",
+    "_meta": {
+      "title": "H3CApp Connection"
+    }
+  },
+  "2": {
+    "inputs": {
+      "prompt": "A hummingbird hovering beside a bright red flower, wings frozen in crisp detail, shimmering droplets, shallow depth of field, natural documentary look.",
+      "size_profile": "square-small",
+      "width": 512,
+      "height": 512,
+      "custom_x2": false,
+      "seconds": 5,
+      "steps": 20,
+      "reuse": 2,
+      "compute_mode": "auto",
+      "speed_mode": "quality",
+      "dit_layers": 50,
+      "dit_layer_order": "hyperflow",
+      "fast_attention": false,
+      "sol_attention": false,
+      "codecopsd": false,
+      "sol_tau": "0.5",
+      "seed": "2026122206",
+      "frame_latents": false,
+      "chained": false,
+      "chain_clip_seconds": 7,
+      "count": 1,
+      "clip_prompts_json": "",
+      "clip_references_json": "",
+      "clips_json": "",
+      "forced_audio_offset": 0,
+      "sampler": "default",
+      "audio_shift": -1,
+      "timeout_seconds": 3600,
+      "continue_from": "",
+      "connection": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "H3cAppVideoGenerate",
+    "_meta": {
+      "title": "Generate Base Video"
+    }
+  },
+  "3": {
+    "inputs": {
+      "upscaler": "standard",
+      "refresh": "refresh",
+      "scale": 2,
+      "output_path": "",
+      "timeout_seconds": 3600,
+      "video": [
+        "2",
+        0
+      ],
+      "connection": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "H3cAppVideoUpscale",
+    "_meta": {
+      "title": "H3cApp Video Upscale (choose available engine)"
+    }
+  },
+  "4": {
+    "inputs": {
+      "filename_prefix": "video/H3cApp_upscaled",
+      "format": "mp4",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "Save Video"
+    }
+  }
+}

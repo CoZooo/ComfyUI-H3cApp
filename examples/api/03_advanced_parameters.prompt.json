@@ -1,0 +1,73 @@
+{
+  "1": {
+    "inputs": {
+      "base_url": "",
+      "token": "",
+      "token_file": "",
+      "timeout": 30,
+      "poll_interval": 0.5,
+      "connection_grace": 20
+    },
+    "class_type": "H3cAppConnection",
+    "_meta": {
+      "title": "H3CApp Connection"
+    }
+  },
+  "2": {
+    "inputs": {
+      "prompt": "Slow aerial drone shot rising above a mist-filled Scottish glen at sunrise, winding river catching the first light, volumetric haze, intricate landscape detail, restrained color grade.",
+      "size_profile": "custom",
+      "width": 960,
+      "height": 544,
+      "custom_x2": false,
+      "seconds": 10,
+      "steps": 30,
+      "reuse": 3,
+      "compute_mode": "attentionCache",
+      "speed_mode": "quality",
+      "dit_layers": 50,
+      "dit_layer_order": "hyperflow",
+      "fast_attention": false,
+      "sol_attention": false,
+      "codecopsd": false,
+      "sol_tau": "0.5",
+      "seed": "2026122203",
+      "frame_latents": false,
+      "chained": false,
+      "chain_clip_seconds": 7,
+      "count": 1,
+      "clip_prompts_json": "",
+      "clip_references_json": "",
+      "clips_json": "",
+      "forced_audio_offset": 0,
+      "sampler": "default",
+      "audio_shift": -1,
+      "timeout_seconds": 7200,
+      "continue_from": "",
+      "connection": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "H3cAppVideoGenerate",
+    "_meta": {
+      "title": "Advanced Video Generate"
+    }
+  },
+  "3": {
+    "inputs": {
+      "filename_prefix": "video/H3cApp_advanced",
+      "format": "mp4",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "Save Video"
+    }
+  }
+}

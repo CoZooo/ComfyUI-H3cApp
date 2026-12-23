@@ -1,0 +1,91 @@
+{
+  "1": {
+    "inputs": {
+      "base_url": "",
+      "token": "",
+      "token_file": "",
+      "timeout": 30,
+      "poll_interval": 0.5,
+      "connection_grace": 20
+    },
+    "class_type": "H3cAppConnection",
+    "_meta": {
+      "title": "H3CApp Connection"
+    }
+  },
+  "2": {
+    "inputs": {
+      "encoder": "standard",
+      "refresh": "refresh",
+      "connection": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "H3cAppTextEncoder",
+    "_meta": {
+      "title": "H3cApp Text Encoder (standard)"
+    }
+  },
+  "3": {
+    "inputs": {
+      "prompt": "A master watchmaker examines a tourbillon movement under a brass loupe in a quiet atelier, dawn light raking across brushed steel, every gear and reflection rendered with fine texture, restrained natural color, 35mm documentary lens.",
+      "size_profile": "square-large",
+      "width": 512,
+      "height": 512,
+      "custom_x2": false,
+      "seconds": 8,
+      "steps": 30,
+      "reuse": 3,
+      "compute_mode": "attentionCache",
+      "speed_mode": "quality",
+      "dit_layers": 50,
+      "dit_layer_order": "hyperflow",
+      "fast_attention": false,
+      "sol_attention": false,
+      "codecopsd": false,
+      "sol_tau": "0.5",
+      "seed": "2026122209",
+      "frame_latents": false,
+      "chained": false,
+      "chain_clip_seconds": 7,
+      "count": 1,
+      "clip_prompts_json": "",
+      "clip_references_json": "",
+      "clips_json": "",
+      "forced_audio_offset": 0,
+      "sampler": "default",
+      "audio_shift": -1,
+      "timeout_seconds": 7200,
+      "continue_from": "",
+      "connection": [
+        "1",
+        0
+      ],
+      "text_encoder": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "H3cAppVideoGenerate",
+    "_meta": {
+      "title": "BF16 High-Quality Profile (H3cApp manages the model)"
+    }
+  },
+  "4": {
+    "inputs": {
+      "filename_prefix": "video/H3cApp_bf16_quality",
+      "format": "mp4",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "Save Video"
+    }
+  }
+}

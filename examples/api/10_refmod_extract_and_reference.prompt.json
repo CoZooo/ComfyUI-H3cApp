@@ -1,0 +1,107 @@
+{
+  "1": {
+    "inputs": {
+      "base_url": "",
+      "token": "",
+      "token_file": "",
+      "timeout": 30,
+      "poll_interval": 0.5,
+      "connection_grace": 20
+    },
+    "class_type": "H3cAppConnection",
+    "_meta": {
+      "title": "H3CApp Connection"
+    }
+  },
+  "2": {
+    "inputs": {
+      "file": "h3capp_refmod_source.mp4"
+    },
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "Source Video for RefMod Extraction"
+    }
+  },
+  "3": {
+    "inputs": {
+      "name": "comfyui_refmod",
+      "resolution_cap": 0,
+      "latent_frames": 16,
+      "max_seconds": 15,
+      "timeout_seconds": 3600,
+      "connection": [
+        "1",
+        0
+      ],
+      "video": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "H3cAppRefModExtract",
+    "_meta": {
+      "title": "Extract RefMod with H3cApp"
+    }
+  },
+  "4": {
+    "inputs": {
+      "prompt": "Match the motion, lighting, and visual style captured by the supplied RefMod reference. A lone cyclist rides along a rain-slicked neon street at night, cinematic tracking shot, crisp reflections.",
+      "size_profile": "landscape-large",
+      "width": 512,
+      "height": 512,
+      "custom_x2": false,
+      "seconds": 5,
+      "steps": 20,
+      "reuse": 2,
+      "compute_mode": "auto",
+      "speed_mode": "quality",
+      "dit_layers": 50,
+      "dit_layer_order": "hyperflow",
+      "fast_attention": false,
+      "sol_attention": false,
+      "codecopsd": false,
+      "sol_tau": "0.5",
+      "seed": "2026122210",
+      "frame_latents": false,
+      "chained": false,
+      "chain_clip_seconds": 7,
+      "count": 1,
+      "clip_prompts_json": "",
+      "clip_references_json": "",
+      "clips_json": "",
+      "forced_audio_offset": 0,
+      "sampler": "default",
+      "audio_shift": -1,
+      "timeout_seconds": 3600,
+      "continue_from": "",
+      "connection": [
+        "1",
+        0
+      ],
+      "references": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "H3cAppVideoGenerate",
+    "_meta": {
+      "title": "Video with Extracted RefMod"
+    }
+  },
+  "5": {
+    "inputs": {
+      "filename_prefix": "video/H3cApp_refmod",
+      "format": "mp4",
+      "format.codec": "auto",
+      "codec": "auto",
+      "video": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "Save Video"
+    }
+  }
+}

@@ -1,0 +1,1127 @@
+{
+  "id": "79a9cba4-6d29-4060-ad58-fb3b7e0b0b40",
+  "revision": 0,
+  "last_node_id": 9,
+  "last_link_id": 8,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        -420,
+        80
+      ],
+      "size": [
+        282.798828125,
+        102
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "Source Image for Edit",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "h3capp_edit_input.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "h3capp_edit_input.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 2,
+      "type": "H3cAppImageReference",
+      "pos": [
+        -100,
+        80
+      ],
+      "size": [
+        279.472265625,
+        46
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "references",
+          "name": "references",
+          "type": "H3CAPP_REFERENCE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "localized_name": "count",
+          "name": "count",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Image Reference",
+      "properties": {
+        "Node name for S&R": "H3cAppImageReference"
+      }
+    },
+    {
+      "id": 3,
+      "type": "H3cAppImageGenerate",
+      "pos": [
+        200,
+        60
+      ],
+      "size": [
+        400,
+        344
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "connection",
+          "name": "connection",
+          "shape": 7,
+          "type": "H3CAPP_CONNECTION",
+          "link": 3
+        },
+        {
+          "localized_name": "text_encoder",
+          "name": "text_encoder",
+          "shape": 7,
+          "type": "H3CAPP_TEXT_ENCODER",
+          "link": null
+        },
+        {
+          "localized_name": "references",
+          "name": "references",
+          "shape": 7,
+          "type": "H3CAPP_REFERENCE",
+          "link": 2
+        },
+        {
+          "localized_name": "prompt",
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "image_size",
+          "name": "image_size",
+          "type": "COMBO",
+          "widget": {
+            "name": "image_size"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "STRING",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "count",
+          "name": "count",
+          "type": "INT",
+          "widget": {
+            "name": "count"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "reference_short_edge",
+          "name": "reference_short_edge",
+          "type": "INT",
+          "widget": {
+            "name": "reference_short_edge"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "reference_latents",
+          "name": "reference_latents",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "reference_latents"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codecopsd",
+          "name": "codecopsd",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "codecopsd"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "timeout_seconds",
+          "name": "timeout_seconds",
+          "type": "INT",
+          "widget": {
+            "name": "timeout_seconds"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        },
+        {
+          "localized_name": "paths_json",
+          "name": "paths_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "job_json",
+          "name": "job_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "H3cApp Image Generate (Edit)",
+      "properties": {
+        "Node name for S&R": "H3cAppImageGenerate"
+      },
+      "widgets_values": [
+        "Edit the input image: replace the overcast sky with a warm golden-hour sunset, preserve the subject, composition, and fine textures.",
+        "square-standard",
+        1024,
+        1024,
+        "2026122207",
+        1,
+        1024,
+        true,
+        false,
+        3600
+      ],
+      "widgets_values_named": {
+        "prompt": "Edit the input image: replace the overcast sky with a warm golden-hour sunset, preserve the subject, composition, and fine textures.",
+        "image_size": "square-standard",
+        "width": 1024,
+        "height": 1024,
+        "seed": "2026122207",
+        "count": 1,
+        "reference_short_edge": 1024,
+        "reference_latents": true,
+        "codecopsd": false,
+        "timeout_seconds": 3600
+      }
+    },
+    {
+      "id": 4,
+      "type": "SaveImage",
+      "pos": [
+        620,
+        60
+      ],
+      "size": [
+        270,
+        58
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "Save Image (native ComfyUI)",
+      "properties": {},
+      "widgets_values": [
+        "H3cApp/edited_image"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "H3cApp/edited_image"
+      }
+    },
+    {
+      "id": 5,
+      "type": "H3cAppConnection",
+      "pos": [
+        -420,
+        80
+      ],
+      "size": [
+        303.3306640625,
+        198
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "base_url",
+          "name": "base_url",
+          "type": "STRING",
+          "widget": {
+            "name": "base_url"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "token",
+          "name": "token",
+          "type": "STRING",
+          "widget": {
+            "name": "token"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "token_file",
+          "name": "token_file",
+          "type": "STRING",
+          "widget": {
+            "name": "token_file"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "timeout",
+          "name": "timeout",
+          "type": "FLOAT",
+          "widget": {
+            "name": "timeout"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "poll_interval",
+          "name": "poll_interval",
+          "type": "FLOAT",
+          "widget": {
+            "name": "poll_interval"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "connection_grace",
+          "name": "connection_grace",
+          "type": "FLOAT",
+          "widget": {
+            "name": "connection_grace"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "connection",
+          "name": "connection",
+          "type": "H3CAPP_CONNECTION",
+          "links": [
+            3,
+            5
+          ]
+        },
+        {
+          "localized_name": "config_json",
+          "name": "config_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "H3CApp Connection",
+      "properties": {
+        "Node name for S&R": "H3cAppConnection"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        30,
+        0.5,
+        20
+      ],
+      "widgets_values_named": {
+        "base_url": "",
+        "token": "",
+        "token_file": "",
+        "timeout": 30,
+        "poll_interval": 0.5,
+        "connection_grace": 20
+      }
+    },
+    {
+      "id": 6,
+      "type": "H3cAppVideoGenerate",
+      "pos": [
+        200,
+        520
+      ],
+      "size": [
+        400,
+        880
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "connection",
+          "name": "connection",
+          "shape": 7,
+          "type": "H3CAPP_CONNECTION",
+          "link": 5
+        },
+        {
+          "localized_name": "text_encoder",
+          "name": "text_encoder",
+          "shape": 7,
+          "type": "H3CAPP_TEXT_ENCODER",
+          "link": null
+        },
+        {
+          "localized_name": "first_frame",
+          "name": "first_frame",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "last_frame",
+          "name": "last_frame",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "forced_audio",
+          "name": "forced_audio",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "localized_name": "references",
+          "name": "references",
+          "shape": 7,
+          "type": "H3CAPP_REFERENCE",
+          "link": null
+        },
+        {
+          "localized_name": "loras",
+          "name": "loras",
+          "shape": 7,
+          "type": "H3CAPP_LORA",
+          "link": null
+        },
+        {
+          "localized_name": "prompt",
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "size_profile",
+          "name": "size_profile",
+          "type": "COMBO",
+          "widget": {
+            "name": "size_profile"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "custom_x2",
+          "name": "custom_x2",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "custom_x2"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seconds",
+          "name": "seconds",
+          "type": "INT",
+          "widget": {
+            "name": "seconds"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "steps",
+          "name": "steps",
+          "type": "INT",
+          "widget": {
+            "name": "steps"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "reuse",
+          "name": "reuse",
+          "type": "INT",
+          "widget": {
+            "name": "reuse"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "compute_mode",
+          "name": "compute_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "compute_mode"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "speed_mode",
+          "name": "speed_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "speed_mode"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "dit_layers",
+          "name": "dit_layers",
+          "type": "INT",
+          "widget": {
+            "name": "dit_layers"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "dit_layer_order",
+          "name": "dit_layer_order",
+          "type": "COMBO",
+          "widget": {
+            "name": "dit_layer_order"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "fast_attention",
+          "name": "fast_attention",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "fast_attention"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "sol_attention",
+          "name": "sol_attention",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "sol_attention"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codecopsd",
+          "name": "codecopsd",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "codecopsd"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "sol_tau",
+          "name": "sol_tau",
+          "type": "COMBO",
+          "widget": {
+            "name": "sol_tau"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "STRING",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "frame_latents",
+          "name": "frame_latents",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "frame_latents"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "chained",
+          "name": "chained",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "chained"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "chain_clip_seconds",
+          "name": "chain_clip_seconds",
+          "type": "COMBO",
+          "widget": {
+            "name": "chain_clip_seconds"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "count",
+          "name": "count",
+          "type": "INT",
+          "widget": {
+            "name": "count"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "clip_prompts_json",
+          "name": "clip_prompts_json",
+          "type": "STRING",
+          "widget": {
+            "name": "clip_prompts_json"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "clip_references_json",
+          "name": "clip_references_json",
+          "type": "STRING",
+          "widget": {
+            "name": "clip_references_json"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "clips_json",
+          "name": "clips_json",
+          "type": "STRING",
+          "widget": {
+            "name": "clips_json"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "forced_audio_offset",
+          "name": "forced_audio_offset",
+          "type": "FLOAT",
+          "widget": {
+            "name": "forced_audio_offset"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "sampler",
+          "name": "sampler",
+          "type": "COMBO",
+          "widget": {
+            "name": "sampler"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "audio_shift",
+          "name": "audio_shift",
+          "type": "FLOAT",
+          "widget": {
+            "name": "audio_shift"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "timeout_seconds",
+          "name": "timeout_seconds",
+          "type": "INT",
+          "widget": {
+            "name": "timeout_seconds"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "continue_from",
+          "name": "continue_from",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "continue_from"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            6,
+            7
+          ]
+        },
+        {
+          "localized_name": "videos",
+          "name": "videos",
+          "shape": 6,
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "paths_json",
+          "name": "paths_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "job_json",
+          "name": "job_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "H3cApp Video Generate",
+      "properties": {
+        "Node name for S&R": "H3cAppVideoGenerate"
+      },
+      "widgets_values": [
+        "Cinematic close-up of a paper boat drifting down a rain-soaked city gutter at night, neon reflections rippling across the water, macro lens, shallow depth of field.",
+        "square-small",
+        512,
+        512,
+        false,
+        5,
+        20,
+        2,
+        "auto",
+        "quality",
+        50,
+        "hyperflow",
+        false,
+        false,
+        false,
+        "0.5",
+        "2026122208",
+        false,
+        false,
+        7,
+        1,
+        "",
+        "",
+        "",
+        0,
+        "default",
+        -1,
+        3600,
+        ""
+      ],
+      "widgets_values_named": {
+        "prompt": "Cinematic close-up of a paper boat drifting down a rain-soaked city gutter at night, neon reflections rippling across the water, macro lens, shallow depth of field.",
+        "size_profile": "square-small",
+        "width": 512,
+        "height": 512,
+        "custom_x2": false,
+        "seconds": 5,
+        "steps": 20,
+        "reuse": 2,
+        "compute_mode": "auto",
+        "speed_mode": "quality",
+        "dit_layers": 50,
+        "dit_layer_order": "hyperflow",
+        "fast_attention": false,
+        "sol_attention": false,
+        "codecopsd": false,
+        "sol_tau": "0.5",
+        "seed": "2026122208",
+        "frame_latents": false,
+        "chained": false,
+        "chain_clip_seconds": 7,
+        "count": 1,
+        "clip_prompts_json": "",
+        "clip_references_json": "",
+        "clips_json": "",
+        "forced_audio_offset": 0,
+        "sampler": "default",
+        "audio_shift": -1,
+        "timeout_seconds": 3600,
+        "continue_from": ""
+      }
+    },
+    {
+      "id": 7,
+      "type": "SaveVideo",
+      "pos": [
+        620,
+        520
+      ],
+      "size": [
+        270,
+        106
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "link": 6
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "format"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codec",
+          "name": "format.codec",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "format.codec"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codec",
+          "name": "codec",
+          "shape": 7,
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "codec"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "video/H3cApp_mixed",
+        "mp4",
+        "auto",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/H3cApp_mixed",
+        "format": "mp4",
+        "format.codec": "auto",
+        "codec": "auto"
+      }
+    },
+    {
+      "id": 8,
+      "type": "GetVideoComponents",
+      "pos": [
+        940,
+        520
+      ],
+      "size": [
+        193.530859375,
+        106
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            8
+          ]
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "localized_name": "bit_depth",
+          "name": "bit_depth",
+          "type": "COMBO",
+          "links": null
+        },
+        {
+          "localized_name": "color_space",
+          "name": "color_space",
+          "type": "COMBO",
+          "links": null
+        }
+      ],
+      "title": "Extract Video Frames (native ComfyUI)",
+      "properties": {
+        "Node name for S&R": "GetVideoComponents"
+      }
+    },
+    {
+      "id": 9,
+      "type": "PreviewImage",
+      "pos": [
+        1240,
+        520
+      ],
+      "size": [
+        140,
+        26
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "Preview Extracted Frames",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      2,
+      "H3CAPP_REFERENCE"
+    ],
+    [
+      3,
+      5,
+      0,
+      3,
+      0,
+      "H3CAPP_CONNECTION"
+    ],
+    [
+      4,
+      3,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      5,
+      5,
+      0,
+      6,
+      0,
+      "H3CAPP_CONNECTION"
+    ],
+    [
+      6,
+      6,
+      0,
+      7,
+      0,
+      "VIDEO"
+    ],
+    [
+      7,
+      6,
+      0,
+      8,
+      0,
+      "VIDEO"
+    ],
+    [
+      8,
+      8,
+      0,
+      9,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}
