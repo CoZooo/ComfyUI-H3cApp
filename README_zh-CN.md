@@ -34,8 +34,9 @@ git clone https://github.com/CoZooo/ComfyUI-H3cApp.git
 
 ## 节点
 
-全部节点位于 `H3cApp` 分类下，显示名称为英文和简体中文。所有节点的 `connection`
-端口均可省略；省略时使用下文所述的默认连接。
+全部节点位于 `H3cApp` 分类下。节点标题、说明、输入标签和提示跟随 ComfyUI 的语言
+设置：英文为默认语言，另提供简体中文。所有节点的 `connection` 端口均可省略；省略时
+使用下文所述的默认连接。
 
 - **H3cApp Connection**：连接地址、token、token 文件、超时、断线宽限和图像传输方式。
 - **H3cApp Server Info**：检查 API 兼容性，返回版本和状态。

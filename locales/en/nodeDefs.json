@@ -1,0 +1,731 @@
+{
+  "H3cAppConnection": {
+    "display_name": "H3cApp Connection",
+    "description": "Configure the H3cApp native API endpoint. H3cApp remains an independent application; this node does not start or load it.",
+    "inputs": {
+      "base_url": {
+        "name": "base_url",
+        "tooltip": "http://127.0.0.1:8420 by default (or H3CAPP_BASE_URL)."
+      },
+      "token": {
+        "name": "Access Token",
+        "tooltip": "Optional explicit API token. Prefer the token file or H3CAPP_TOKEN."
+      },
+      "token_file": {
+        "name": "token_file",
+        "tooltip": "Optional token file. Default: ~/Library/Application Support/H3cApp/api-token"
+      },
+      "timeout": {
+        "name": "timeout"
+      },
+      "poll_interval": {
+        "name": "poll_interval"
+      },
+      "connection_grace": {
+        "name": "connection_grace",
+        "tooltip": "Seconds to tolerate a temporary connection loss before failing a job."
+      },
+      "image_transfer": {
+        "name": "image_transfer",
+        "tooltip": "How still images reach H3cApp. auto: upload for non-loopback connections when supported, keep paths locally; upload: always use /api/uploads (H3cApp 0.14.5+); path: send H3cApp-host paths. Videos, audio and RefMods remain paths."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "connection"
+      },
+      "1": {
+        "name": "config_json"
+      }
+    }
+  },
+  "H3cAppServerInfo": {
+    "display_name": "H3cApp Server Info",
+    "description": "Check the H3cApp connection, API compatibility, app version and live status.",
+    "inputs": {
+      "connection": {
+        "name": "connection",
+        "tooltip": "Connect an H3cApp Connection node; omit it to use the local default."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "compatible"
+      },
+      "1": {
+        "name": "api_version"
+      },
+      "2": {
+        "name": "app_version"
+      },
+      "3": {
+        "name": "build"
+      },
+      "4": {
+        "name": "message"
+      },
+      "5": {
+        "name": "capabilities_json"
+      },
+      "6": {
+        "name": "status_json"
+      }
+    }
+  },
+  "H3cAppCatalog": {
+    "display_name": "H3cApp Catalog",
+    "description": "Fetch the live model, LoRA, text encoder, upscaler, RefMod and image-model catalogs from H3cApp.",
+    "inputs": {
+      "connection": {
+        "name": "connection",
+        "tooltip": "Connect an H3cApp Connection node; omit it to use the local default."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "models_json"
+      },
+      "1": {
+        "name": "loras_json"
+      },
+      "2": {
+        "name": "text_encoders_json"
+      },
+      "3": {
+        "name": "upscalers_json"
+      },
+      "4": {
+        "name": "refmods_json"
+      },
+      "5": {
+        "name": "image_models_json"
+      }
+    }
+  },
+  "H3cAppSelectVideoModel": {
+    "display_name": "H3cApp Select Video Model",
+    "description": "Select an installed H3cApp video model. H3cApp switches only while idle; the model stays loaded in H3cApp and is reused by later jobs.",
+    "inputs": {
+      "connection": {
+        "name": "connection",
+        "tooltip": "Connect an H3cApp Connection node; omit it to use the local default."
+      },
+      "model": {
+        "name": "model",
+        "tooltip": "Installed models from H3cApp; use the refresh button to reload."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "model_id"
+      },
+      "1": {
+        "name": "response_json"
+      }
+    }
+  },
+  "H3cAppTextEncoder": {
+    "display_name": "H3cApp Text Encoder",
+    "description": "Choose the text encoder H3cApp uses internally. The default is H3cApp's original standard encoder; no encoder is loaded in ComfyUI.",
+    "inputs": {
+      "connection": {
+        "name": "connection",
+        "tooltip": "Connect an H3cApp Connection node; omit it to use the local default."
+      },
+      "encoder": {
+        "name": "encoder",
+        "tooltip": "Ready encoders from GET /api/text-encoders."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "text_encoder"
+      },
+      "1": {
+        "name": "id"
+      }
+    }
+  },
+  "H3cAppLora": {
+    "display_name": "H3cApp LoRA",
+    "description": "Add one installed H3cApp LoRA to an ordered stack. Pika-H3-Flex is selected the same way; H3cApp validates its model-specific rules.",
+    "inputs": {
+      "connection": {
+        "name": "connection",
+        "tooltip": "Connect an H3cApp Connection node; omit it to use the local default."
+      },
+      "lora_name": {
+        "name": "lora_name",
+        "tooltip": "Installed LoRA names from GET /api/loras."
+      },
+      "previous": {
+        "name": "previous",
+        "tooltip": "Connect another H3cApp LoRA node to build a stack."
+      },
+      "use_saved_strength": {
+        "name": "use_saved_strength",
+        "tooltip": "Use H3cApp's saved strength. Turn off to send the strength below."
+      },
+      "strength": {
+        "name": "strength",
+        "tooltip": "Only sent when use_saved_strength is off."
+      },
+      "sampler": {
+        "name": "sampler",
+        "tooltip": "saved keeps H3cApp's entry setting. H3cApp documents that choosing auto/euler/renoise here is saved back to that LoRA entry, not just this job. The Video Generate sampler input is the job-only override."
+      },
+      "audio_shift": {
+        "name": "audio_shift",
+        "tooltip": "-1 keeps the saved setting; 0 means auto; otherwise 0–100. A non-negative value is saved to H3cApp's LoRA entry, as documented for the API; use Video Generate's audio_shift for a job-only override."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "loras"
+      },
+      "1": {
+        "name": "api_json"
+      }
+    }
+  },
+  "H3cAppImageReference": {
+    "display_name": "H3cApp Image Reference",
+    "description": "Turn a ComfyUI IMAGE batch into ordered image reference files for H3cApp. PNG is lossless for ComfyUI's 8-bit image tensors.",
+    "inputs": {
+      "image": {
+        "name": "image",
+        "tooltip": "One image or a batch; each image becomes one reference."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "references"
+      },
+      "1": {
+        "name": "count"
+      }
+    }
+  },
+  "H3cAppVideoReference": {
+    "display_name": "H3cApp Video Reference",
+    "description": "Use a ComfyUI VIDEO as an H3cApp reference; a file source is passed through without re-encoding.",
+    "inputs": {
+      "video": {
+        "name": "video",
+        "tooltip": "ComfyUI VIDEO input."
+      },
+      "sound": {
+        "name": "sound",
+        "tooltip": "Bring the video's own sound as a reference too (H3cApp validates support)."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "references"
+      }
+    }
+  },
+  "H3cAppAudioReference": {
+    "display_name": "H3cApp Audio Reference",
+    "description": "Write a ComfyUI AUDIO value as PCM WAV for H3cApp reference or lip-sync input.",
+    "inputs": {
+      "audio": {
+        "name": "audio",
+        "tooltip": "ComfyUI AUDIO input."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "references"
+      }
+    }
+  },
+  "H3cAppRefModReference": {
+    "display_name": "H3cApp RefMod Reference",
+    "description": "Reference an installed H3cApp RefMod. A bundle member can be selected by its zero-based index.",
+    "inputs": {
+      "connection": {
+        "name": "connection",
+        "tooltip": "Connect an H3cApp Connection node; omit it to use the local default."
+      },
+      "refmod": {
+        "name": "refmod",
+        "tooltip": "RefMods from GET /api/refmods."
+      },
+      "strength": {
+        "name": "strength",
+        "tooltip": "RefMod strength; H3cApp requires (0, 1]."
+      },
+      "member": {
+        "name": "member",
+        "tooltip": "Zero-based member index for a bundle; -1 omits the member field."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "references"
+      },
+      "1": {
+        "name": "path"
+      }
+    }
+  },
+  "H3cAppCombineReferences": {
+    "display_name": "H3cApp Combine References",
+    "description": "Combine up to four H3cApp reference groups in input order. Chain nodes for more.",
+    "inputs": {
+      "references_a": {
+        "name": "references_a"
+      },
+      "references_b": {
+        "name": "references_b"
+      },
+      "references_c": {
+        "name": "references_c"
+      },
+      "references_d": {
+        "name": "references_d"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "references"
+      },
+      "1": {
+        "name": "summary"
+      }
+    }
+  },
+  "H3cAppContinueVideoImport": {
+    "display_name": "H3cApp Continue Video Import",
+    "description": "Import a ComfyUI VIDEO into the open H3cApp project and wait until it is listed as a continuation source. Output feeds VideoGenerate.continue_from.",
+    "inputs": {
+      "connection": {
+        "name": "connection",
+        "tooltip": "Connect an H3cApp Connection node; omit it to use the local default."
+      },
+      "video": {
+        "name": "video",
+        "tooltip": "Video to import into the open project."
+      },
+      "size_profile": {
+        "name": "size_profile",
+        "tooltip": "'video' picks the closest size; 'current' keeps the form's; or choose a preset."
+      },
+      "carry_frames": {
+        "name": "carry_frames",
+        "tooltip": "How many end frames H3cApp carries into the continuation."
+      },
+      "crop_x": {
+        "name": "crop_x"
+      },
+      "crop_y": {
+        "name": "crop_y"
+      },
+      "timeout_seconds": {
+        "name": "timeout_seconds",
+        "tooltip": "0 waits indefinitely; a positive value cancels the wait after this many seconds."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "continue_from"
+      },
+      "1": {
+        "name": "info_json"
+      }
+    }
+  },
+  "H3cAppVideoGenerate": {
+    "display_name": "H3cApp Video Generate",
+    "description": "Submit a video generation request to H3cApp's native API and return the finished VIDEO files. Parameters are passed to H3cApp without quantising or changing the active model. BF16 quality is preserved by H3cApp.",
+    "inputs": {
+      "connection": {
+        "name": "connection",
+        "tooltip": "Connect an H3cApp Connection node; omit it to use the local default."
+      },
+      "prompt": {
+        "name": "prompt",
+        "tooltip": "Raw prompt STRING. H3cApp performs text encoding with the selected encoder."
+      },
+      "size_profile": {
+        "name": "size_profile",
+        "tooltip": "H3cApp size preset. Choose custom to use width/height; a -x2 preset returns an upscaled result."
+      },
+      "width": {
+        "name": "width"
+      },
+      "height": {
+        "name": "height"
+      },
+      "custom_x2": {
+        "name": "custom_x2",
+        "tooltip": "Only with size_profile=custom: request the 2x-upscaled output."
+      },
+      "seconds": {
+        "name": "seconds",
+        "tooltip": "1–15 s for one generation; 16–90 s (or 15 with chained) for joined generation."
+      },
+      "steps": {
+        "name": "steps",
+        "tooltip": "2–40. H3cApp may require different values: 6 for HyperFlow Flash or Pika-H3-Flex, 2 or 4 for supported pi-H3 LoRAs, or a Turbo LoRA's recommended count. H3cApp validates the final model/LoRA combination."
+      },
+      "reuse": {
+        "name": "reuse"
+      },
+      "compute_mode": {
+        "name": "compute_mode",
+        "tooltip": "auto omits the field so H3cApp uses its GPU-specific default."
+      },
+      "speed_mode": {
+        "name": "speed_mode"
+      },
+      "dit_layers": {
+        "name": "dit_layers"
+      },
+      "dit_layer_order": {
+        "name": "dit_layer_order"
+      },
+      "fast_attention": {
+        "name": "fast_attention"
+      },
+      "sol_attention": {
+        "name": "sol_attention"
+      },
+      "codecopsd": {
+        "name": "codecopsd"
+      },
+      "sol_tau": {
+        "name": "sol_tau",
+        "tooltip": "Sol-Attn sparsity: 0.5 (Faster) or 1.0 (Fastest)."
+      },
+      "text_encoder": {
+        "name": "text_encoder",
+        "tooltip": "Connect H3cApp Text Encoder. Omitted uses H3cApp's original standard encoder."
+      },
+      "seed": {
+        "name": "seed",
+        "tooltip": "Decimal 0–18446744073709551615. A string preserves the full range; empty lets H3cApp choose a random seed."
+      },
+      "first_frame": {
+        "name": "first_frame"
+      },
+      "last_frame": {
+        "name": "last_frame"
+      },
+      "frame_latents": {
+        "name": "frame_latents"
+      },
+      "chained": {
+        "name": "chained"
+      },
+      "chain_clip_seconds": {
+        "name": "chain_clip_seconds"
+      },
+      "count": {
+        "name": "count"
+      },
+      "clip_prompts_json": {
+        "name": "clip_prompts_json",
+        "tooltip": "Optional JSON array of strings (H3cApp clip_prompts), joined generation only."
+      },
+      "clip_references_json": {
+        "name": "clip_references_json",
+        "tooltip": "Optional JSON array of booleans (H3cApp clip_references), joined generation only."
+      },
+      "clips_json": {
+        "name": "clips_json",
+        "tooltip": "Optional JSON array of custom clip objects (H3cApp clips), advanced use."
+      },
+      "continue_from": {
+        "name": "continue_from",
+        "tooltip": "A video name from the open project; connect Continue Video Import."
+      },
+      "forced_audio": {
+        "name": "forced_audio",
+        "tooltip": "Lip-sync audio input."
+      },
+      "forced_audio_offset": {
+        "name": "forced_audio_offset",
+        "tooltip": "Seconds into forced_audio to start from."
+      },
+      "references": {
+        "name": "references"
+      },
+      "loras": {
+        "name": "loras"
+      },
+      "sampler": {
+        "name": "sampler",
+        "tooltip": "default omits the field; otherwise overrides this job's step rule."
+      },
+      "audio_shift": {
+        "name": "audio_shift",
+        "tooltip": "-1 omits the field; 0 means auto; otherwise 0–100."
+      },
+      "timeout_seconds": {
+        "name": "timeout_seconds",
+        "tooltip": "0 waits indefinitely; a positive value cancels this job after this many seconds."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "video",
+        "tooltip": "First returned video."
+      },
+      "1": {
+        "name": "videos",
+        "tooltip": "All returned videos in job order."
+      },
+      "2": {
+        "name": "paths_json"
+      },
+      "3": {
+        "name": "job_json"
+      }
+    }
+  },
+  "H3cAppImageGenerate": {
+    "display_name": "H3cApp Image Generate",
+    "description": "Generate or edit still images with H3cApp's active image model. Returns a ComfyUI IMAGE batch.",
+    "inputs": {
+      "connection": {
+        "name": "connection",
+        "tooltip": "Connect an H3cApp Connection node; omit it to use the local default."
+      },
+      "prompt": {
+        "name": "prompt"
+      },
+      "image_size": {
+        "name": "image_size",
+        "tooltip": "An H3cApp image-size preset, or custom to use width/height."
+      },
+      "width": {
+        "name": "width"
+      },
+      "height": {
+        "name": "height"
+      },
+      "text_encoder": {
+        "name": "text_encoder",
+        "tooltip": "Connect H3cApp Text Encoder; omitted uses H3cApp's standard encoder."
+      },
+      "seed": {
+        "name": "seed",
+        "tooltip": "Decimal string; empty lets H3cApp choose."
+      },
+      "count": {
+        "name": "count"
+      },
+      "references": {
+        "name": "references",
+        "tooltip": "Image references for an edit. Only image references are accepted."
+      },
+      "reference_short_edge": {
+        "name": "reference_short_edge"
+      },
+      "reference_latents": {
+        "name": "reference_latents"
+      },
+      "codecopsd": {
+        "name": "codecopsd"
+      },
+      "timeout_seconds": {
+        "name": "timeout_seconds"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "images"
+      },
+      "1": {
+        "name": "paths_json"
+      },
+      "2": {
+        "name": "job_json"
+      }
+    }
+  },
+  "H3cAppVideoUpscale": {
+    "display_name": "H3cApp Video Upscale",
+    "description": "Run H3cApp's native /api/upscale-file on a VIDEO. File upscalers report availability in H3cApp's catalog; Open-H3 is project-only upstream.",
+    "inputs": {
+      "connection": {
+        "name": "connection",
+        "tooltip": "Connect an H3cApp Connection node; omit it to use the local default."
+      },
+      "video": {
+        "name": "video"
+      },
+      "upscaler": {
+        "name": "upscaler",
+        "tooltip": "Available file-upscale engines reported by H3cApp."
+      },
+      "scale": {
+        "name": "scale",
+        "tooltip": "H3cApp validates the engine-specific range."
+      },
+      "output_path": {
+        "name": "output_path",
+        "tooltip": "Optional output path on the H3cApp host (shared filesystem for remote). Empty uses a unique ComfyUI temp path."
+      },
+      "timeout_seconds": {
+        "name": "timeout_seconds"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "video"
+      },
+      "1": {
+        "name": "path"
+      },
+      "2": {
+        "name": "info_json"
+      }
+    }
+  },
+  "H3cAppRefModExtract": {
+    "display_name": "H3cApp RefMod Extract",
+    "description": "Create a Full RefMod with H3cApp from one VIDEO/IMAGE or a batch of images. The result is added to H3cApp's RefMod library.",
+    "inputs": {
+      "connection": {
+        "name": "connection",
+        "tooltip": "Connect an H3cApp Connection node; omit it to use the local default."
+      },
+      "video": {
+        "name": "video"
+      },
+      "images": {
+        "name": "images",
+        "tooltip": "One image or a batch (H3cApp accepts 2–32 for a stack)."
+      },
+      "name": {
+        "name": "name",
+        "tooltip": "Optional RefMod name; empty lets H3cApp choose."
+      },
+      "resolution_cap": {
+        "name": "resolution_cap",
+        "tooltip": "0 omits the field so H3cApp uses its default (1024 for a video or single image, 512 for an image stack). Otherwise H3cApp accepts 320–4096."
+      },
+      "latent_frames": {
+        "name": "latent_frames"
+      },
+      "max_seconds": {
+        "name": "max_seconds"
+      },
+      "timeout_seconds": {
+        "name": "timeout_seconds"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "references"
+      },
+      "1": {
+        "name": "path"
+      },
+      "2": {
+        "name": "info_json"
+      }
+    }
+  },
+  "H3cAppProject": {
+    "display_name": "H3cApp Project",
+    "description": "Inspect or manage the open H3cApp project. The plugin never closes an existing project automatically.",
+    "inputs": {
+      "connection": {
+        "name": "connection",
+        "tooltip": "Connect an H3cApp Connection node; omit it to use the local default."
+      },
+      "action": {
+        "name": "action"
+      },
+      "name": {
+        "name": "name",
+        "tooltip": "Used by action=new."
+      },
+      "directory": {
+        "name": "directory",
+        "tooltip": "Optional parent directory for action=new."
+      },
+      "path": {
+        "name": "path",
+        "tooltip": "Used by action=open."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "project_json"
+      },
+      "1": {
+        "name": "open"
+      },
+      "2": {
+        "name": "name"
+      },
+      "3": {
+        "name": "path"
+      },
+      "4": {
+        "name": "message"
+      }
+    }
+  },
+  "H3cAppJobStatus": {
+    "display_name": "H3cApp Job Status",
+    "description": "Read one H3cApp job and its live backend status; progress is reported only when the backend is following this job.",
+    "inputs": {
+      "connection": {
+        "name": "connection",
+        "tooltip": "Connect an H3cApp Connection node; omit it to use the local default."
+      },
+      "job_id": {
+        "name": "job_id",
+        "tooltip": "Job id returned by H3cApp; empty shows only /api/status."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "state"
+      },
+      "1": {
+        "name": "progress_fraction"
+      },
+      "2": {
+        "name": "message"
+      },
+      "3": {
+        "name": "job_json"
+      },
+      "4": {
+        "name": "status_json"
+      }
+    }
+  },
+  "H3cAppCancelJob": {
+    "display_name": "H3cApp Cancel Job",
+    "description": "Ask H3cApp to cancel one exact job id. This does not cancel other jobs or GUI operations.",
+    "inputs": {
+      "connection": {
+        "name": "connection",
+        "tooltip": "Connect an H3cApp Connection node; omit it to use the local default."
+      },
+      "job_id": {
+        "name": "job_id",
+        "tooltip": "Exact job id to cancel."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "accepted"
+      },
+      "1": {
+        "name": "response_json"
+      },
+      "2": {
+        "name": "message"
+      }
+    }
+  }
+}

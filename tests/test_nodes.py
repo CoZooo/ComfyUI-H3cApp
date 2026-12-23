@@ -34,6 +34,73 @@ from h3capp_comfy.types import (  # noqa: E402
 TOKEN = "unit-test-token"
 
 
+class NodeLocalizationTests(unittest.TestCase):
+    """Locale files are separate from node IDs and from ComfyUI schema text."""
+
+    @staticmethod
+    def _has_cjk(text: str) -> bool:
+        return any("\u4e00" <= char <= "\u9fff" for char in text)
+
+    def test_schema_text_is_english_and_locale_catalogs_cover_every_field(self) -> None:
+        node_list = asyncio.run(plugin.H3cAppExtension().get_node_list())
+        schemas = {node.define_schema().node_id: node.define_schema() for node in node_list}
+        self.assertEqual(len(schemas), 19)
+
+        for node_id, schema in schemas.items():
+            for text in (schema.display_name, schema.description):
+                self.assertTrue(text, node_id)
+                self._assert_english(node_id, text)
+            for item in (*schema.inputs, *schema.outputs):
+                for attribute in ("display_name", "tooltip"):
+                    text = getattr(item, attribute, None)
+                    if text:
+                        self._assert_english(f"{node_id}.{item.id}.{attribute}", text)
+
+        for language in ("en", "zh"):
+            path = ROOT / "locales" / language / "nodeDefs.json"
+            catalog = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(set(catalog), set(schemas), language)
+            for node_id, schema in schemas.items():
+                entry = catalog[node_id]
+                self.assertTrue(entry["display_name"], f"{language}:{node_id}")
+                self.assertTrue(entry["description"], f"{language}:{node_id}")
+                self.assertEqual(
+                    set(entry["inputs"]), {item.id for item in schema.inputs}, f"{language}:{node_id}"
+                )
+                self.assertEqual(
+                    set(entry["outputs"]),
+                    {str(index) for index in range(len(schema.outputs))},
+                    f"{language}:{node_id}",
+                )
+                for item_id, item in entry["inputs"].items():
+                    self.assertTrue(item.get("name"), f"{language}:{node_id}:{item_id}")
+                for index, item in entry["outputs"].items():
+                    self.assertTrue(item.get("name"), f"{language}:{node_id}:{index}")
+
+        english = json.loads((ROOT / "locales" / "en" / "nodeDefs.json").read_text(encoding="utf-8"))
+        chinese = json.loads((ROOT / "locales" / "zh" / "nodeDefs.json").read_text(encoding="utf-8"))
+        for node_id, schema in schemas.items():
+            self.assertEqual(english[node_id]["display_name"], schema.display_name)
+            self.assertEqual(english[node_id]["description"], schema.description)
+            self.assertNotEqual(chinese[node_id]["display_name"], english[node_id]["display_name"])
+            self.assertTrue(self._has_cjk(chinese[node_id]["display_name"]), node_id)
+            self.assertTrue(self._has_cjk(chinese[node_id]["description"]), node_id)
+            # The displayed title is localized, while the workflow node type stays stable.
+            self.assertNotIn(" (", schema.display_name)
+
+        token = next(
+            item for item in schemas["H3cAppConnection"].inputs if item.id == "token"
+        )
+        self.assertEqual(token.display_name, "Access Token")
+        self.assertEqual(chinese["H3cAppConnection"]["inputs"]["token"]["name"], "访问令牌")
+
+    def _assert_english(self, label: str, text: str) -> None:
+        self.assertFalse(
+            self._has_cjk(text),
+            f"Schema text for {label} must be English; use locales/zh/nodeDefs.json for Chinese",
+        )
+
+
 class NodeContractTests(unittest.TestCase):
     """Node-level plumbing against the loopback fake H3cApp contract server."""
 

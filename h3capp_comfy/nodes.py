@@ -196,7 +196,7 @@ class H3cAppConnection(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppConnection",
-            display_name="H3cApp Connection (连接配置)",
+            display_name="H3cApp Connection",
             category=CATEGORY,
             description=(
                 "Configure the H3cApp native API endpoint. H3cApp remains an independent "
@@ -210,9 +210,10 @@ class H3cAppConnection(io.ComfyNode):
                 ),
                 io.String.Input(
                     "token",
+                    display_name="Access Token",
                     default="",
                     tooltip="Optional explicit API token. Prefer the token file or H3CAPP_TOKEN.",
-                    advanced=True,
+                    placeholder="Paste the H3cApp API token",
                 ),
                 io.String.Input(
                     "token_file",
@@ -285,7 +286,7 @@ class H3cAppServerInfo(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppServerInfo",
-            display_name="H3cApp Server Info (连接与版本)",
+            display_name="H3cApp Server Info",
             category=CATEGORY,
             description="Check the H3cApp connection, API compatibility, app version and live status.",
             inputs=[_connection_input()],
@@ -337,7 +338,7 @@ class H3cAppCatalog(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppCatalog",
-            display_name="H3cApp Catalog (目录列表)",
+            display_name="H3cApp Catalog",
             category=CATEGORY,
             description="Fetch the live model, LoRA, text encoder, upscaler, RefMod and image-model catalogs from H3cApp.",
             inputs=[_connection_input()],
@@ -381,7 +382,7 @@ class H3cAppSelectVideoModel(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppSelectVideoModel",
-            display_name="H3cApp Select Video Model (选择视频模型)",
+            display_name="H3cApp Select Video Model",
             category=CATEGORY,
             description=(
                 "Select an installed H3cApp video model. H3cApp switches only while idle; "
@@ -423,7 +424,7 @@ class H3cAppTextEncoder(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppTextEncoder",
-            display_name="H3cApp Text Encoder (文本编码器)",
+            display_name="H3cApp Text Encoder",
             category=CATEGORY,
             description=(
                 "Choose the text encoder H3cApp uses internally. The default is H3cApp's "
@@ -477,7 +478,7 @@ class H3cAppLora(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppLora",
-            display_name="H3cApp LoRA (扩展组件)",
+            display_name="H3cApp LoRA",
             category=CATEGORY,
             description=(
                 "Add one installed H3cApp LoRA to an ordered stack. Pika-H3-Flex is selected "
@@ -573,7 +574,7 @@ class H3cAppImageReference(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppImageReference",
-            display_name="H3cApp Image Reference (参考图片)",
+            display_name="H3cApp Image Reference",
             category=CATEGORY,
             description=(
                 "Turn a ComfyUI IMAGE batch into ordered image reference files for H3cApp. "
@@ -602,7 +603,7 @@ class H3cAppVideoReference(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppVideoReference",
-            display_name="H3cApp Video Reference (参考视频)",
+            display_name="H3cApp Video Reference",
             category=CATEGORY,
             description="Use a ComfyUI VIDEO as an H3cApp reference; a file source is passed through without re-encoding.",
             inputs=[
@@ -635,7 +636,7 @@ class H3cAppAudioReference(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppAudioReference",
-            display_name="H3cApp Audio Reference (参考音频)",
+            display_name="H3cApp Audio Reference",
             category=CATEGORY,
             description="Write a ComfyUI AUDIO value as PCM WAV for H3cApp reference or lip-sync input.",
             inputs=[io.Audio.Input("audio", tooltip="ComfyUI AUDIO input.")],
@@ -660,7 +661,7 @@ class H3cAppRefModReference(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppRefModReference",
-            display_name="H3cApp RefMod Reference (RefMod 参考)",
+            display_name="H3cApp RefMod Reference",
             category=CATEGORY,
             description="Reference an installed H3cApp RefMod. A bundle member can be selected by its zero-based index.",
             inputs=[
@@ -726,7 +727,7 @@ class H3cAppCombineReferences(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppCombineReferences",
-            display_name="H3cApp Combine References (组合参考)",
+            display_name="H3cApp Combine References",
             category=CATEGORY,
             description="Combine up to four H3cApp reference groups in input order. Chain nodes for more.",
             inputs=[
@@ -757,7 +758,7 @@ class H3cAppContinueVideoImport(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppContinueVideoImport",
-            display_name="H3cApp Continue Video Import (延长视频导入)",
+            display_name="H3cApp Continue Video Import",
             category=CATEGORY,
             description=(
                 "Import a ComfyUI VIDEO into the open H3cApp project and wait until it is "
@@ -840,7 +841,7 @@ class H3cAppVideoGenerate(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppVideoGenerate",
-            display_name="H3cApp Video Generate (视频生成)",
+            display_name="H3cApp Video Generate",
             category=CATEGORY,
             description=(
                 "Submit a video generation request to H3cApp's native API and return the "
@@ -1209,7 +1210,7 @@ class H3cAppImageGenerate(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppImageGenerate",
-            display_name="H3cApp Image Generate (图像生成)",
+            display_name="H3cApp Image Generate",
             category=CATEGORY,
             description=(
                 "Generate or edit still images with H3cApp's active image model. "
@@ -1378,7 +1379,7 @@ class H3cAppVideoUpscale(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppVideoUpscale",
-            display_name="H3cApp Video Upscale (视频放大)",
+            display_name="H3cApp Video Upscale",
             category=CATEGORY,
             description=(
                 "Run H3cApp's native /api/upscale-file on a VIDEO. File upscalers report "
@@ -1490,7 +1491,7 @@ class H3cAppRefModExtract(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppRefModExtract",
-            display_name="H3cApp RefMod Extract (提取 RefMod)",
+            display_name="H3cApp RefMod Extract",
             category=CATEGORY,
             description=(
                 "Create a Full RefMod with H3cApp from one VIDEO/IMAGE or a batch of images. "
@@ -1595,7 +1596,7 @@ class H3cAppProject(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppProject",
-            display_name="H3cApp Project (项目管理)",
+            display_name="H3cApp Project",
             category=CATEGORY,
             description="Inspect or manage the open H3cApp project. The plugin never closes an existing project automatically.",
             inputs=[
@@ -1660,7 +1661,7 @@ class H3cAppJobStatus(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppJobStatus",
-            display_name="H3cApp Job Status (任务状态)",
+            display_name="H3cApp Job Status",
             category=CATEGORY,
             description="Read one H3cApp job and its live backend status; progress is reported only when the backend is following this job.",
             inputs=[
@@ -1706,7 +1707,7 @@ class H3cAppCancelJob(io.ComfyNode):
     def define_schema(cls) -> io.Schema:
         return io.Schema(
             node_id="H3cAppCancelJob",
-            display_name="H3cApp Cancel Job (取消任务)",
+            display_name="H3cApp Cancel Job",
             category=CATEGORY,
             description="Ask H3cApp to cancel one exact job id. This does not cancel other jobs or GUI operations.",
             inputs=[

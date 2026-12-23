@@ -1,8 +1,10 @@
 # Node and parameter reference
 
-All nodes belong to the `H3cApp` category. Display names are bilingual; the node IDs
-below are the stable identifiers used in workflow JSON. Optional `connection` inputs
-accept `H3CAPP_CONNECTION`; without one, the README's environment defaults apply.
+All nodes belong to the `H3cApp` category. Titles, descriptions, input labels and
+tooltips follow ComfyUI's language setting; English is the default and Simplified
+Chinese translations are included. The node IDs below are the stable identifiers used
+in workflow JSON. Optional `connection` inputs accept `H3CAPP_CONNECTION`; without one,
+the README's environment defaults apply.
 
 Custom sockets:
 

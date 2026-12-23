@@ -37,9 +37,10 @@ loaded between jobs; the plugin never loads model weights itself.
 
 ## Nodes
 
-All nodes are under the `H3cApp` category. Labels are shown in English and Simplified
-Chinese. The `connection` socket is optional; when omitted, the node uses the default
-connection described below.
+All nodes are under the `H3cApp` category. Node titles, descriptions, input labels and
+tooltips follow ComfyUI's language setting. English is the source language and
+Simplified Chinese translations are included. The `connection` socket is optional;
+when omitted, the node uses the default connection described below.
 
 - **H3cApp Connection** — base URL, token, token file, timeouts, reconnect grace and image-transfer mode.
 - **H3cApp Server Info** — checks API compatibility and returns versions and status.

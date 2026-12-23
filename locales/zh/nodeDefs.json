@@ -1,0 +1,731 @@
+{
+  "H3cAppConnection": {
+    "display_name": "H3cApp 连接配置",
+    "description": "配置 H3cApp 原生 API 端点。H3cApp 仍是独立应用；此节点不会启动或加载它。",
+    "inputs": {
+      "base_url": {
+        "name": "H3cApp 地址",
+        "tooltip": "默认使用 http://127.0.0.1:8420（或 H3CAPP_BASE_URL）。"
+      },
+      "token": {
+        "name": "访问令牌",
+        "tooltip": "可选的显式 API 令牌。建议改用令牌文件或 H3CAPP_TOKEN。"
+      },
+      "token_file": {
+        "name": "令牌文件",
+        "tooltip": "可选的令牌文件。默认：~/Library/Application Support/H3cApp/api-token"
+      },
+      "timeout": {
+        "name": "请求超时（秒）"
+      },
+      "poll_interval": {
+        "name": "轮询间隔（秒）"
+      },
+      "connection_grace": {
+        "name": "断线宽限（秒）",
+        "tooltip": "任务失败前，允许临时连接中断的秒数。"
+      },
+      "image_transfer": {
+        "name": "图像传输方式",
+        "tooltip": "静帧送达 H3cApp 的方式。auto：非回环连接且后端支持时上传，本地则使用路径；upload：始终使用 /api/uploads（H3cApp 0.14.5+）；path：发送 H3cApp 主机上的路径。视频、音频和 RefMod 始终使用路径。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "连接配置"
+      },
+      "1": {
+        "name": "配置 JSON"
+      }
+    }
+  },
+  "H3cAppServerInfo": {
+    "display_name": "H3cApp 连接与版本",
+    "description": "检查 H3cApp 连接、API 兼容性、应用版本和实时状态。",
+    "inputs": {
+      "connection": {
+        "name": "连接配置",
+        "tooltip": "连接 H3cApp Connection 节点；省略时使用本地默认连接。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "兼容"
+      },
+      "1": {
+        "name": "API 版本"
+      },
+      "2": {
+        "name": "应用版本"
+      },
+      "3": {
+        "name": "构建"
+      },
+      "4": {
+        "name": "消息"
+      },
+      "5": {
+        "name": "能力 JSON"
+      },
+      "6": {
+        "name": "状态 JSON"
+      }
+    }
+  },
+  "H3cAppCatalog": {
+    "display_name": "H3cApp 目录列表",
+    "description": "从 H3cApp 获取模型、LoRA、文本编码器、放大器、RefMod 和图像模型的实时目录。",
+    "inputs": {
+      "connection": {
+        "name": "连接配置",
+        "tooltip": "连接 H3cApp Connection 节点；省略时使用本地默认连接。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "模型 JSON"
+      },
+      "1": {
+        "name": "LoRA JSON"
+      },
+      "2": {
+        "name": "文本编码器 JSON"
+      },
+      "3": {
+        "name": "放大器 JSON"
+      },
+      "4": {
+        "name": "RefMod JSON"
+      },
+      "5": {
+        "name": "图像模型 JSON"
+      }
+    }
+  },
+  "H3cAppSelectVideoModel": {
+    "display_name": "H3cApp 选择视频模型",
+    "description": "选择 H3cApp 中已安装的视频模型。H3cApp 仅在空闲时切换；模型保留在 H3cApp 中并由后续任务复用。",
+    "inputs": {
+      "connection": {
+        "name": "连接配置",
+        "tooltip": "连接 H3cApp Connection 节点；省略时使用本地默认连接。"
+      },
+      "model": {
+        "name": "视频模型",
+        "tooltip": "H3cApp 中已安装的模型；使用刷新按钮重新加载。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "模型 ID"
+      },
+      "1": {
+        "name": "响应 JSON"
+      }
+    }
+  },
+  "H3cAppTextEncoder": {
+    "display_name": "H3cApp 文本编码器",
+    "description": "选择 H3cApp 内部使用的文本编码器。默认使用 H3cApp 原有的 standard 编码器；ComfyUI 不加载文本编码器。",
+    "inputs": {
+      "connection": {
+        "name": "连接配置",
+        "tooltip": "连接 H3cApp Connection 节点；省略时使用本地默认连接。"
+      },
+      "encoder": {
+        "name": "文本编码器",
+        "tooltip": "来自 GET /api/text-encoders 的就绪编码器。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "文本编码器"
+      },
+      "1": {
+        "name": "编码器 ID"
+      }
+    }
+  },
+  "H3cAppLora": {
+    "display_name": "H3cApp LoRA 扩展",
+    "description": "将一个已安装的 H3cApp LoRA 加入有序栈。Pika-H3-Flex 以相同方式选择；其模型专用规则由 H3cApp 校验。",
+    "inputs": {
+      "connection": {
+        "name": "连接配置",
+        "tooltip": "连接 H3cApp Connection 节点；省略时使用本地默认连接。"
+      },
+      "lora_name": {
+        "name": "LoRA 名称",
+        "tooltip": "来自 GET /api/loras 的已安装 LoRA 名称。"
+      },
+      "previous": {
+        "name": "前一 LoRA",
+        "tooltip": "连接另一个 H3cApp LoRA 节点以构建栈。"
+      },
+      "use_saved_strength": {
+        "name": "使用已保存强度",
+        "tooltip": "使用 H3cApp 保存的强度。关闭后发送下方强度值。"
+      },
+      "strength": {
+        "name": "强度",
+        "tooltip": "仅在关闭“使用已保存强度”时发送。"
+      },
+      "sampler": {
+        "name": "采样器",
+        "tooltip": "saved 保留 H3cApp 条目中的设置。H3cApp 文档说明，在此选择 auto/euler/renoise 会写回该 LoRA 条目，而非仅影响本次任务。Video Generate 的 sampler 输入才是仅本次任务的覆盖值。"
+      },
+      "audio_shift": {
+        "name": "音频偏移",
+        "tooltip": "-1 保留已保存设置；0 表示 auto；其余为 0–100。按 API 文档，非负值会保存到 H3cApp 的 LoRA 条目；如需仅覆盖本次任务，请使用 Video Generate 的 audio_shift。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "LoRA 栈"
+      },
+      "1": {
+        "name": "API JSON"
+      }
+    }
+  },
+  "H3cAppImageReference": {
+    "display_name": "H3cApp 参考图片",
+    "description": "将 ComfyUI 的 IMAGE 批次转换为有序的 H3cApp 图像参考文件。对于 ComfyUI 的 8 位图像张量，PNG 保存是无损的。",
+    "inputs": {
+      "image": {
+        "name": "参考图像",
+        "tooltip": "单张图像或批次；每张图都会成为一个参考素材。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "参考素材"
+      },
+      "1": {
+        "name": "数量"
+      }
+    }
+  },
+  "H3cAppVideoReference": {
+    "display_name": "H3cApp 参考视频",
+    "description": "将 ComfyUI 的 VIDEO 用作 H3cApp 参考素材；来自文件的视频会直接传递，不重新编码。",
+    "inputs": {
+      "video": {
+        "name": "参考视频",
+        "tooltip": "ComfyUI VIDEO 输入。"
+      },
+      "sound": {
+        "name": "包含视频声音",
+        "tooltip": "将视频自带的声音也作为参考（是否支持由 H3cApp 校验）。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "参考素材"
+      }
+    }
+  },
+  "H3cAppAudioReference": {
+    "display_name": "H3cApp 参考音频",
+    "description": "将 ComfyUI 的 AUDIO 值写为 PCM WAV，用作 H3cApp 参考音频或口型同步输入。",
+    "inputs": {
+      "audio": {
+        "name": "参考音频",
+        "tooltip": "ComfyUI AUDIO 输入。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "参考素材"
+      }
+    }
+  },
+  "H3cAppRefModReference": {
+    "display_name": "H3cApp RefMod 参考",
+    "description": "引用已安装的 H3cApp RefMod。可用从 0 开始的索引选择 bundle 成员。",
+    "inputs": {
+      "connection": {
+        "name": "连接配置",
+        "tooltip": "连接 H3cApp Connection 节点；省略时使用本地默认连接。"
+      },
+      "refmod": {
+        "name": "RefMod",
+        "tooltip": "来自 GET /api/refmods 的 RefMod。"
+      },
+      "strength": {
+        "name": "RefMod 强度",
+        "tooltip": "RefMod 强度；H3cApp 要求 (0, 1]。"
+      },
+      "member": {
+        "name": "成员索引",
+        "tooltip": "bundle 的成员索引，从 0 开始；-1 表示不发送 member 字段。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "参考素材"
+      },
+      "1": {
+        "name": "路径"
+      }
+    }
+  },
+  "H3cAppCombineReferences": {
+    "display_name": "H3cApp 组合参考",
+    "description": "按输入顺序合并最多四个 H3cApp 参考组。需要更多时可串联节点。",
+    "inputs": {
+      "references_a": {
+        "name": "参考组 A"
+      },
+      "references_b": {
+        "name": "参考组 B"
+      },
+      "references_c": {
+        "name": "参考组 C"
+      },
+      "references_d": {
+        "name": "参考组 D"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "参考素材"
+      },
+      "1": {
+        "name": "摘要"
+      }
+    }
+  },
+  "H3cAppContinueVideoImport": {
+    "display_name": "H3cApp 延长视频导入",
+    "description": "将 ComfyUI 的 VIDEO 导入当前打开的 H3cApp 项目，并等待它被列为延长来源。输出连接到 VideoGenerate.continue_from。",
+    "inputs": {
+      "connection": {
+        "name": "连接配置",
+        "tooltip": "连接 H3cApp Connection 节点；省略时使用本地默认连接。"
+      },
+      "video": {
+        "name": "导入视频",
+        "tooltip": "要导入当前打开项目的视频。"
+      },
+      "size_profile": {
+        "name": "尺寸预设",
+        "tooltip": "video 选择最接近的尺寸；current 保留表单当前值；也可选择预设。"
+      },
+      "carry_frames": {
+        "name": "延续帧数",
+        "tooltip": "H3cApp 延续时带入的末尾帧数。"
+      },
+      "crop_x": {
+        "name": "裁剪 X"
+      },
+      "crop_y": {
+        "name": "裁剪 Y"
+      },
+      "timeout_seconds": {
+        "name": "超时（秒）",
+        "tooltip": "0 表示无限等待；正数表示等待超过此秒数后取消等待。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "继续来源"
+      },
+      "1": {
+        "name": "信息 JSON"
+      }
+    }
+  },
+  "H3cAppVideoGenerate": {
+    "display_name": "H3cApp 视频生成",
+    "description": "向 H3cApp 原生 API 提交视频生成请求，并返回完成的 VIDEO 文件。参数直接传给 H3cApp，不会量化或更改当前模型；BF16 质量由 H3cApp 保持。",
+    "inputs": {
+      "connection": {
+        "name": "连接配置",
+        "tooltip": "连接 H3cApp Connection 节点；省略时使用本地默认连接。"
+      },
+      "prompt": {
+        "name": "提示词",
+        "tooltip": "原始提示词 STRING。H3cApp 使用所选编码器执行文本编码。"
+      },
+      "size_profile": {
+        "name": "尺寸预设",
+        "tooltip": "H3cApp 尺寸预设。选择 custom 后使用 width/height；带 -x2 的预设返回放大后的结果。"
+      },
+      "width": {
+        "name": "宽度"
+      },
+      "height": {
+        "name": "高度"
+      },
+      "custom_x2": {
+        "name": "自定义 2 倍输出",
+        "tooltip": "仅与 size_profile=custom 一起使用：请求 2 倍放大的输出。"
+      },
+      "seconds": {
+        "name": "时长（秒）",
+        "tooltip": "单次生成为 1–15 秒；分段合并生成为 16–90 秒（或 chained 时 15 秒）。"
+      },
+      "steps": {
+        "name": "采样步数",
+        "tooltip": "2–40。H3cApp 可能要求其他值：HyperFlow Flash 或 Pika-H3-Flex 需要 6，受支持的 pi-H3 LoRA 需要 2 或 4，或使用 Turbo LoRA 推荐步数。最终模型/LoRA 组合由 H3cApp 校验。"
+      },
+      "reuse": {
+        "name": "复用次数"
+      },
+      "compute_mode": {
+        "name": "计算模式",
+        "tooltip": "auto 会省略此字段，让 H3cApp 使用其针对 GPU 的默认值。"
+      },
+      "speed_mode": {
+        "name": "速度模式"
+      },
+      "dit_layers": {
+        "name": "DiT 层数"
+      },
+      "dit_layer_order": {
+        "name": "DiT 层顺序"
+      },
+      "fast_attention": {
+        "name": "快速注意力"
+      },
+      "sol_attention": {
+        "name": "Sol 注意力"
+      },
+      "codecopsd": {
+        "name": "CodecOPSD"
+      },
+      "sol_tau": {
+        "name": "Sol-Attn 稀疏度",
+        "tooltip": "Sol-Attn 稀疏度：0.5（较快）或 1.0（最快）。"
+      },
+      "text_encoder": {
+        "name": "文本编码器",
+        "tooltip": "连接 H3cApp Text Encoder。省略时使用 H3cApp 原有的 standard 编码器。"
+      },
+      "seed": {
+        "name": "种子",
+        "tooltip": "十进制 0–18446744073709551615。字符串可保留完整范围；留空让 H3cApp 随机选择种子。"
+      },
+      "first_frame": {
+        "name": "首帧"
+      },
+      "last_frame": {
+        "name": "尾帧"
+      },
+      "frame_latents": {
+        "name": "帧 latent"
+      },
+      "chained": {
+        "name": "分段生成"
+      },
+      "chain_clip_seconds": {
+        "name": "分段时长（秒）"
+      },
+      "count": {
+        "name": "数量"
+      },
+      "clip_prompts_json": {
+        "name": "分段提示词 JSON",
+        "tooltip": "可选的 JSON 字符串数组（H3cApp clip_prompts），仅用于合并生成。"
+      },
+      "clip_references_json": {
+        "name": "分段参考标记 JSON",
+        "tooltip": "可选的布尔值 JSON 数组（H3cApp clip_references），仅用于合并生成。"
+      },
+      "clips_json": {
+        "name": "自定义分段 JSON",
+        "tooltip": "可选的自定义分段对象 JSON 数组（H3cApp clips），高级用法。"
+      },
+      "continue_from": {
+        "name": "继续来源",
+        "tooltip": "当前项目中的视频名称；连接 Continue Video Import。"
+      },
+      "forced_audio": {
+        "name": "强制音频",
+        "tooltip": "口型同步用的音频输入。"
+      },
+      "forced_audio_offset": {
+        "name": "强制音频偏移",
+        "tooltip": "从强制音频的此秒数处开始。"
+      },
+      "references": {
+        "name": "参考素材"
+      },
+      "loras": {
+        "name": "LoRA 栈"
+      },
+      "sampler": {
+        "name": "采样器",
+        "tooltip": "default 会省略此字段；其他值覆盖当前任务的步数规则。"
+      },
+      "audio_shift": {
+        "name": "音频偏移",
+        "tooltip": "-1 省略此字段；0 表示 auto；其余为 0–100。"
+      },
+      "timeout_seconds": {
+        "name": "超时（秒）",
+        "tooltip": "0 表示无限等待；正数表示超过此秒数后取消当前任务。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "视频",
+        "tooltip": "First returned video."
+      },
+      "1": {
+        "name": "全部视频",
+        "tooltip": "All returned videos in job order."
+      },
+      "2": {
+        "name": "路径 JSON"
+      },
+      "3": {
+        "name": "任务 JSON"
+      }
+    }
+  },
+  "H3cAppImageGenerate": {
+    "display_name": "H3cApp 图像生成",
+    "description": "使用 H3cApp 当前的图像模型生成或编辑静态图像。返回 ComfyUI 的 IMAGE 批次。",
+    "inputs": {
+      "connection": {
+        "name": "连接配置",
+        "tooltip": "连接 H3cApp Connection 节点；省略时使用本地默认连接。"
+      },
+      "prompt": {
+        "name": "提示词"
+      },
+      "image_size": {
+        "name": "图像尺寸",
+        "tooltip": "H3cApp 图像尺寸预设，或 custom 以使用 width/height。"
+      },
+      "width": {
+        "name": "宽度"
+      },
+      "height": {
+        "name": "高度"
+      },
+      "text_encoder": {
+        "name": "文本编码器",
+        "tooltip": "连接 H3cApp Text Encoder；省略时使用 H3cApp 的 standard 编码器。"
+      },
+      "seed": {
+        "name": "种子",
+        "tooltip": "十进制字符串；留空让 H3cApp 选择。"
+      },
+      "count": {
+        "name": "数量"
+      },
+      "references": {
+        "name": "图像参考",
+        "tooltip": "编辑用图像参考。仅接受图像参考。"
+      },
+      "reference_short_edge": {
+        "name": "参考短边"
+      },
+      "reference_latents": {
+        "name": "参考 Latent"
+      },
+      "codecopsd": {
+        "name": "CodecOPSD"
+      },
+      "timeout_seconds": {
+        "name": "超时（秒）"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      },
+      "1": {
+        "name": "路径 JSON"
+      },
+      "2": {
+        "name": "任务 JSON"
+      }
+    }
+  },
+  "H3cAppVideoUpscale": {
+    "display_name": "H3cApp 视频放大",
+    "description": "对 VIDEO 调用 H3cApp 原生的 /api/upscale-file。文件放大器是否可用由 H3cApp 目录报告；上游的 Open-H3 仅支持项目内视频。",
+    "inputs": {
+      "connection": {
+        "name": "连接配置",
+        "tooltip": "连接 H3cApp Connection 节点；省略时使用本地默认连接。"
+      },
+      "video": {
+        "name": "视频"
+      },
+      "upscaler": {
+        "name": "放大器",
+        "tooltip": "H3cApp 报告的可用文件放大器引擎。"
+      },
+      "scale": {
+        "name": "放大倍数",
+        "tooltip": "H3cApp 校验各引擎允许的范围。"
+      },
+      "output_path": {
+        "name": "输出路径",
+        "tooltip": "可选，H3cApp 主机上的输出路径（远程时需共享文件系统）。留空使用唯一的 ComfyUI 临时路径。"
+      },
+      "timeout_seconds": {
+        "name": "超时（秒）"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "视频"
+      },
+      "1": {
+        "name": "路径"
+      },
+      "2": {
+        "name": "信息 JSON"
+      }
+    }
+  },
+  "H3cAppRefModExtract": {
+    "display_name": "H3cApp 提取 RefMod",
+    "description": "使用 H3cApp 从单个 VIDEO/IMAGE 或图像批次创建 Full RefMod。结果会加入 H3cApp 的 RefMod 库。",
+    "inputs": {
+      "connection": {
+        "name": "连接配置",
+        "tooltip": "连接 H3cApp Connection 节点；省略时使用本地默认连接。"
+      },
+      "video": {
+        "name": "视频"
+      },
+      "images": {
+        "name": "图像",
+        "tooltip": "一张图像或批次（图像栈时 H3cApp 接受 2–32 张）。"
+      },
+      "name": {
+        "name": "名称",
+        "tooltip": "可选 RefMod 名称；留空则让 H3cApp 选择。"
+      },
+      "resolution_cap": {
+        "name": "分辨率上限",
+        "tooltip": "0 省略字段，由 H3cApp 使用默认值（视频或单图 1024，图像栈 512）。否则 H3cApp 接受 320–4096。"
+      },
+      "latent_frames": {
+        "name": "Latent 帧数"
+      },
+      "max_seconds": {
+        "name": "最长秒数"
+      },
+      "timeout_seconds": {
+        "name": "超时（秒）"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "参考素材"
+      },
+      "1": {
+        "name": "路径"
+      },
+      "2": {
+        "name": "信息 JSON"
+      }
+    }
+  },
+  "H3cAppProject": {
+    "display_name": "H3cApp 项目管理",
+    "description": "查看或管理当前打开的 H3cApp 项目。插件不会自动关闭已有项目。",
+    "inputs": {
+      "connection": {
+        "name": "连接配置",
+        "tooltip": "连接 H3cApp Connection 节点；省略时使用本地默认连接。"
+      },
+      "action": {
+        "name": "操作"
+      },
+      "name": {
+        "name": "名称",
+        "tooltip": "action=new 时使用。"
+      },
+      "directory": {
+        "name": "目录",
+        "tooltip": "action=new 时可选的父目录。"
+      },
+      "path": {
+        "name": "路径",
+        "tooltip": "action=open 时使用。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "项目 JSON"
+      },
+      "1": {
+        "name": "是否打开"
+      },
+      "2": {
+        "name": "名称"
+      },
+      "3": {
+        "name": "路径"
+      },
+      "4": {
+        "name": "消息"
+      }
+    }
+  },
+  "H3cAppJobStatus": {
+    "display_name": "H3cApp 任务状态",
+    "description": "读取一个 H3cApp 任务及其后端实时状态；仅当后端正在跟踪此任务时才报告进度。",
+    "inputs": {
+      "connection": {
+        "name": "连接配置",
+        "tooltip": "连接 H3cApp Connection 节点；省略时使用本地默认连接。"
+      },
+      "job_id": {
+        "name": "任务 ID",
+        "tooltip": "H3cApp 返回的任务 ID；留空则只读取 /api/status。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "状态"
+      },
+      "1": {
+        "name": "进度"
+      },
+      "2": {
+        "name": "消息"
+      },
+      "3": {
+        "name": "任务 JSON"
+      },
+      "4": {
+        "name": "状态 JSON"
+      }
+    }
+  },
+  "H3cAppCancelJob": {
+    "display_name": "H3cApp 取消任务",
+    "description": "请求 H3cApp 取消指定的单个任务 ID。不会取消其他任务或 GUI 操作。",
+    "inputs": {
+      "connection": {
+        "name": "连接配置",
+        "tooltip": "连接 H3cApp Connection 节点；省略时使用本地默认连接。"
+      },
+      "job_id": {
+        "name": "任务 ID",
+        "tooltip": "要取消的精确任务 ID。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "已接受"
+      },
+      "1": {
+        "name": "响应 JSON"
+      },
+      "2": {
+        "name": "消息"
+      }
+    }
+  }
+}

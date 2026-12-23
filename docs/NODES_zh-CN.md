@@ -1,8 +1,8 @@
 # 节点与参数
 
-所有节点属于 `H3cApp` 分类，显示名称为英文和简体中文。下列节点 ID 对应工作流 JSON
-中的节点类型。可选 `connection` 输入接受 `H3CAPP_CONNECTION`；省略时使用 README
-所述默认设置。
+所有节点属于 `H3cApp` 分类。节点标题、说明、输入标签和提示跟随 ComfyUI 的语言设置；
+英文为默认语言，另提供简体中文翻译。下列节点 ID 对应工作流 JSON 中的节点类型。可选
+`connection` 输入接受 `H3CAPP_CONNECTION`；省略时使用 README 所述默认设置。
 
 自定义端口：`H3CAPP_CONNECTION`（Connection）、`H3CAPP_TEXT_ENCODER`（Text Encoder）、
 `H3CAPP_LORA`（LoRA 栈）、`H3CAPP_REFERENCE`（有序参考素材）。
